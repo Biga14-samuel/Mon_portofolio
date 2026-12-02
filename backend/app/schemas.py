@@ -17,6 +17,28 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
 
 
+class ItemContent(BaseModel):
+    """Contenu structuré d'un item — tous les champs sont optionnels pour rétrocompatibilité."""
+    # Outils et technologies utilisés (séparés par virgule)
+    tools: str | None = Field(default=None, max_length=1000)
+    # URL vers un fichier PDF attaché
+    pdf_url: str | None = Field(default=None, max_length=500)
+    # Phases / étapes du projet (liste de dicts {title, description})
+    phases: list[dict] | None = Field(default=None)
+    # Déploiement (texte libre)
+    deployment: str | None = Field(default=None, max_length=2000)
+    # Tests réels effectués
+    real_tests: str | None = Field(default=None, max_length=2000)
+    # Licences open-source
+    licenses: str | None = Field(default=None, max_length=500)
+    # Points forts / repères (utilisés dans la sidebar de la vue détail)
+    landmarks: list[str] | None = Field(default=None)
+    # Champ libre pour extensions futures
+    extra: dict | None = Field(default=None)
+
+    model_config = ConfigDict(extra="allow")
+
+
 class ItemBase(BaseModel):
     type: ItemType
     category: str = Field(min_length=2, max_length=80)
@@ -28,7 +50,7 @@ class ItemBase(BaseModel):
     github_url: str | None = Field(default=None, max_length=500)
     demo_url: str | None = Field(default=None, max_length=500)
     image_url: str | None = Field(default=None, max_length=2000)  # peut contenir plusieurs URLs séparées par \n
-    content: dict | None = Field(default=None)
+    content: ItemContent | None = Field(default=None)
 
     @field_validator("github_url", "demo_url", "image_url", mode="before")
     @classmethod

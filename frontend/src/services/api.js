@@ -21,37 +21,58 @@ async function request(path, options = {}) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const timeoutMs = options.timeout || 4000;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  const signal = options.signal || controller.signal;
+  const timeoutMs = options.timeout || 8000;
+  const maxRetries = options.retries ?? 1;
 
-  try {
-    const response = await fetch(`${API_URL}${path}`, {
-      ...options,
-      headers,
-      signal,
-    });
-    clearTimeout(timer);
+  const attempt = async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const signal = options.signal || controller.signal;
 
-    let data = null;
-    const contentType = response.headers.get('content-type') || '';
-    if (contentType.includes('application/json')) {
-      data = await response.json();
+    try {
+      const response = await fetch(`${API_URL}${path}`, {
+        ...options,
+        headers,
+        signal,
+      });
+      clearTimeout(timer);
+
+      let data = null;
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        data = await response.json();
+      }
+
+      if (!response.ok) {
+        const message = data?.detail || 'Une erreur est survenue.';
+        const error = new Error(Array.isArray(message) ? message.map((entry) => entry.msg).join(' ') : message);
+        error.status = response.status;
+        throw error;
+      }
+
+      return data;
+    } catch (err) {
+      clearTimeout(timer);
+      throw err;
     }
+  };
 
-    if (!response.ok) {
-      const message = data?.detail || 'Une erreur est survenue.';
-      const error = new Error(Array.isArray(message) ? message.map((entry) => entry.msg).join(' ') : message);
-      error.status = response.status;
-      throw error;
+  // Retry uniquement sur erreurs réseau (pas sur HTTP 4xx/5xx intentionnels)
+  let lastError;
+  for (let i = 0; i <= maxRetries; i++) {
+    try {
+      return await attempt();
+    } catch (err) {
+      lastError = err;
+      const isNetworkError = err.name === 'AbortError' || err.name === 'TypeError' || err.name === 'NetworkError';
+      if (isNetworkError && i < maxRetries) {
+        await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+        continue;
+      }
+      throw err;
     }
-
-    return data;
-  } catch (err) {
-    clearTimeout(timer);
-    throw err;
   }
+  throw lastError;
 }
 
 export async function getItems(type = '') {

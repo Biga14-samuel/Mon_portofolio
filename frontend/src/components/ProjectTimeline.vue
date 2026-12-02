@@ -1180,7 +1180,19 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
-// --- Calcul du niveau d'eau basé sur la position de scroll réelle ---
+let waterLevelTicking = false;
+let isTimelineVisible = false;
+let timelineVisObserver = null;
+
+function onScrollWaterLevel() {
+  if (!isTimelineVisible || waterLevelTicking) return;
+  waterLevelTicking = true;
+  requestAnimationFrame(() => {
+    updateWaterLevel();
+    waterLevelTicking = false;
+  });
+}
+
 function updateWaterLevel() {
   if (!trackEl) return;
   const rect = trackEl.getBoundingClientRect();
@@ -1206,9 +1218,24 @@ function updateWaterLevel() {
 onMounted(() => {
   trackEl = wrapperEl.value?.querySelector('.soc-timeline-track') ?? null;
 
-  // Écoute du scroll window pour l'effet niveau d'eau
-  window.addEventListener('scroll', updateWaterLevel, { passive: true });
-  updateWaterLevel(); // calcul initial (cas où la page est déjà scrollée)
+  if (wrapperEl.value && 'IntersectionObserver' in window) {
+    timelineVisObserver = new IntersectionObserver(
+      (entries) => {
+        isTimelineVisible = entries[0].isIntersecting;
+        if (isTimelineVisible) {
+          updateWaterLevel();
+        }
+      },
+      { rootMargin: '150px' }
+    );
+    timelineVisObserver.observe(wrapperEl.value);
+  } else {
+    isTimelineVisible = true;
+    updateWaterLevel();
+  }
+
+  // Écoute du scroll window avec rAF et vérification de visibilité
+  window.addEventListener('scroll', onScrollWaterLevel, { passive: true });
 
   // IntersectionObserver pour révéler les cartes en cas de scroll rapide
   if (wrapperEl.value) {
@@ -1245,7 +1272,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   observer?.disconnect();
-  window.removeEventListener('scroll', updateWaterLevel);
+  timelineVisObserver?.disconnect();
+  window.removeEventListener('scroll', onScrollWaterLevel);
   document.body.style.overflow = '';
 });
 </script>

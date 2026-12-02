@@ -1,0 +1,30 @@
+# Node / front
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Python / back
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets : jamais dans le dépôt
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Outils
+.agents/mcp_config.json
+.agent/mcp_config.json
+.vercel/
+.DS_Store
+*.log

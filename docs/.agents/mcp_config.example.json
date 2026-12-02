@@ -1,0 +1,8 @@
+{
+  "_comment": "Exemple SANS secret. Le vrai fichier est celui que l'IDE ouvre via : panneau de l'agent > MCP Servers > Manage MCP Servers > View raw config. Si ce fichier est dans le dépôt et contient un jeton, ajoute-le à .gitignore. Remplace <version> par une version exacte vérifiée (publiée depuis plus de 14 jours). Vérifie les propriétés acceptées dans la documentation MCP d'Antigravity.",
+  "mcpServers": {
+    "context7": { "command": "npx", "args": ["-y", "@upstash/context7-mcp@<version>"] },
+    "playwright": { "command": "npx", "args": ["@playwright/mcp@<version>"] },
+    "chrome-devtools": { "command": "npx", "args": ["chrome-devtools-mcp@<version>", "--no-performance-crux"] }
+  }
+}

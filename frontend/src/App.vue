@@ -127,12 +127,12 @@
         </div>
         <figure class="hero-visual profile-photo-card">
           <img
-            :src="profilePhoto"
+            :src="profilePhotoSm"
             :srcset="`${profilePhotoSm} 380w, ${profilePhoto} 488w`"
-            sizes="(max-width: 600px) 380px, 488px"
-            alt="Portrait de SAMNICK BIGA RAOUL AUBIN"
-            width="488"
-            height="1024"
+            sizes="(max-width: 600px) 300px, 380px"
+            alt="Portrait de Samnick Biga Raoul Aubin"
+            width="380"
+            height="798"
             fetchpriority="high"
             decoding="async"
             @error="handleImgError"
@@ -503,13 +503,266 @@
     </main>
     <NotFound v-else />
 
-    <div v-if="caseStudyItem" class="modal-backdrop" role="presentation" @click.self="closeCaseStudy(); playClick()">
+    <!-- ═══════════════════════════════════════════════════════════
+         VUE PLEINE PAGE — DÉTAIL D'UNE RÉALISATION (100% ÉCRAN)
+    ════════════════════════════════════════════════════════════ -->
+    <div
+      v-if="caseStudyItem && isRealisationCase"
+      class="project-fullscreen-page"
+      ref="caseModal"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="stripEmojis(caseStudyItem.title)"
+      @scroll="updateCaseProgress"
+    >
+      <!-- Barre de progression de lecture supérieure -->
+      <div class="project-fullpage__progress" aria-hidden="true">
+        <span :style="{ width: `${caseProgress}%` }"></span>
+      </div>
+
+      <!-- Barre de navigation supérieure pleine page sticky -->
+      <header class="project-fullpage__header">
+        <div class="project-fullpage__header-inner">
+          <button
+            class="project-fullpage__back-btn"
+            type="button"
+            :aria-label="t('modals.back')"
+            @click="closeCaseStudy(); playClick()"
+            @mouseenter="playHover"
+          >
+            <ArrowLeft :size="18" aria-hidden="true" />
+            <span>{{ locale === 'en' ? 'Back to portfolio' : 'Retour aux réalisations' }}</span>
+          </button>
+
+          <div class="project-fullpage__header-title" aria-hidden="true">
+            <span class="project-fullpage__header-pill">{{ stripEmojis(caseStudyItem.category) }}</span>
+            <span class="project-fullpage__header-name">{{ stripEmojis(caseStudyItem.title) }}</span>
+          </div>
+
+          <!-- Commutateur de vue : Récit vs Arborescence (Tree) -->
+          <div class="project-fullpage__mode-switch" aria-label="Mode de vue du projet">
+            <button
+              class="mode-switch-btn"
+              :class="{ active: projectViewMode === 'detail' }"
+              type="button"
+              @click="projectViewMode = 'detail'; playClick()"
+              @mouseenter="playHover"
+            >
+              <Layers :size="14" />
+              <span>Détails &amp; Récit</span>
+            </button>
+            <button
+              class="mode-switch-btn"
+              :class="{ active: projectViewMode === 'tree' }"
+              type="button"
+              @click="projectViewMode = 'tree'; playClick()"
+              @mouseenter="playHover"
+            >
+              <FolderTree :size="14" />
+              <span>Arborescence (Tree)</span>
+            </button>
+          </div>
+
+          <div class="project-fullpage__header-actions">
+            <a
+              v-if="caseStudyItem.demo_url"
+              :href="caseStudyItem.demo_url"
+              target="_blank"
+              rel="noreferrer"
+              class="fullpage-action-btn fullpage-action-btn--primary"
+              @click="playClick"
+              @mouseenter="playHover"
+            >
+              <ExternalLink :size="15" />
+              <span>{{ t('modals.demo') }}</span>
+            </a>
+            <a
+              v-if="caseStudyItem.github_url"
+              :href="caseStudyItem.github_url"
+              target="_blank"
+              rel="noreferrer"
+              class="fullpage-action-btn"
+              @click="playClick"
+              @mouseenter="playHover"
+            >
+              <Github :size="15" />
+              <span>{{ t('modals.source') }}</span>
+            </a>
+            <a
+              v-if="casePdfUrl"
+              :href="casePdfUrl"
+              target="_blank"
+              rel="noreferrer"
+              class="fullpage-action-btn"
+              @click="playClick"
+              @mouseenter="playHover"
+            >
+              <FileText :size="15" />
+              <span>{{ t('modals.pdf') }}</span>
+            </a>
+            <button
+              class="project-fullpage__close-btn"
+              type="button"
+              :aria-label="locale === 'en' ? 'Close' : 'Fermer'"
+              @click="closeCaseStudy(); playClick()"
+              @mouseenter="playHover"
+            >
+              <X :size="20" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Corps pleine page -->
+      <main class="project-fullpage__body">
+        <!-- VUE 1 : Arborescence interactive (Tree Diagram) -->
+        <div v-if="projectViewMode === 'tree'" class="project-fullpage__tree-wrapper">
+          <ProjectTreeDiagram
+            :item="caseStudyItem"
+            :active-case-study="activeCaseStudy"
+            :stack="caseStudyStack"
+            :is-soc="isSocProject"
+          />
+        </div>
+
+        <!-- VUE 2 : Détails & Récit / Tableaux de bord -->
+        <template v-else>
+          <!-- Pour le projet SOC : Vue Timeline / Dashboard Interactive -->
+          <div v-if="isSocProject" class="project-fullpage__soc-wrapper">
+            <ProjectTimeline
+              :pdf-url="casePdfUrl"
+              @open-lightbox="(imgs, idx, title) => { openImageViewer(imgs, idx, title); playClick(); }"
+            />
+          </div>
+
+          <!-- Pour les autres réalisations : Hero riche + Galerie + Récit d'ingénierie -->
+          <div v-else class="project-fullpage__content">
+          <!-- Hero du projet -->
+          <section class="project-fullpage__hero" :class="{ 'has-image': Boolean(casePrimaryImage) }">
+            <div class="project-fullpage__hero-copy">
+              <PillBadge :tone="tagTone(caseStudyItem.category)">{{ stripEmojis(caseStudyItem.category) }}</PillBadge>
+              <h1 id="case-title" class="project-fullpage__title">{{ stripEmojis(caseStudyItem.title) }}</h1>
+              <p v-if="caseStudyItem.subtitle" class="project-fullpage__subtitle">{{ stripEmojis(caseStudyItem.subtitle) }}</p>
+              <p class="project-fullpage__desc">{{ stripEmojis(caseStudyItem.description) }}</p>
+
+              <!-- Stack badges -->
+              <div v-if="caseStudyStack.length" class="project-fullpage__stack-pills">
+                <span v-for="tag in caseStudyStack" :key="tag" class="fullpage-stack-pill">{{ tag }}</span>
+              </div>
+
+              <!-- Quick action links -->
+              <div v-if="caseStudyItem.demo_url || caseStudyItem.github_url || casePdfUrl" class="project-quick-actions" style="margin-top: 1.5rem;">
+                <a v-if="caseStudyItem.demo_url" :href="caseStudyItem.demo_url" target="_blank" rel="noreferrer" class="project-action project-action--primary" @click="playClick" @mouseenter="playHover"><ExternalLink :size="18" aria-hidden="true" /><span>{{ t('modals.demo') }}</span></a>
+                <a v-if="caseStudyItem.github_url" :href="caseStudyItem.github_url" target="_blank" rel="noreferrer" class="project-action" @click="playClick" @mouseenter="playHover"><Github :size="18" aria-hidden="true" /><span>{{ t('modals.source') }}</span></a>
+                <a v-if="casePdfUrl" :href="casePdfUrl" target="_blank" rel="noreferrer" class="project-action" @click="playClick" @mouseenter="playHover"><FileText :size="18" aria-hidden="true" /><span>{{ t('modals.pdf') }}</span></a>
+              </div>
+            </div>
+
+            <figure v-if="casePrimaryImage" class="project-fullpage__hero-visual">
+              <img
+                :src="casePrimaryImage"
+                :alt="`Illustration de ${stripEmojis(caseStudyItem.title)}`"
+                data-hide-on-error="1"
+                class="case-clickable-image"
+                @click="openImageViewer(caseDetailImages, 0, stripEmojis(caseStudyItem.title)); playClick()"
+                @mouseenter="playHover"
+                @load="handleCaseHeroImageLoad"
+                @error="handleCaseHeroImageError"
+              />
+              <figcaption class="case-gallery-caption">{{ t('modals.click_enlarge') }}</figcaption>
+            </figure>
+          </section>
+
+          <!-- Galerie Moodboard -->
+          <div v-if="caseDetailImages.length" class="project-fullpage__gallery">
+            <ProjectGallery
+              :images="caseDetailImages"
+              :project-title="stripEmojis(caseStudyItem.title)"
+              :tools="caseStudyStack"
+              @open-lightbox="(idx) => { openImageViewer(caseDetailImages, idx, stripEmojis(caseStudyItem.title)); playClick(); }"
+            />
+          </div>
+
+          <!-- Grille étude de cas (Repères techniques & Déroulé des étapes) -->
+          <div class="project-fullpage__layout">
+            <aside class="project-fullpage__aside">
+              <div class="project-fullpage__card">
+                <h3>{{ t('modals.key_info') }}</h3>
+                <p v-if="caseStudyItem.subtitle" class="case-summary-period">{{ stripEmojis(caseStudyItem.subtitle) }}</p>
+                <ul v-if="caseStudyStack.length" class="project-fullpage__stack-list">
+                  <li v-for="entry in caseStudyStack" :key="entry">{{ entry }}</li>
+                </ul>
+                <p v-else class="case-summary-empty">{{ t('empty.skills_coming') }}</p>
+              </div>
+            </aside>
+
+            <div class="project-fullpage__timeline">
+              <article
+                v-for="(section, index) in activeCaseStudy"
+                :key="section.title"
+                class="project-fullpage__step"
+                :class="{ 'is-active': activeCaseStepIndex === index, 'is-past': activeCaseStepIndex > index }"
+              >
+                <div class="step-num">{{ section.number }}</div>
+                <div class="step-content">
+                  <h2>{{ section.title }}</h2>
+                  <p style="white-space: pre-wrap;">{{ stripEmojis(section.body) }}</p>
+
+                  <div v-if="section.images?.length" class="case-section-gallery">
+                    <figure
+                      class="case-section-image-wrapper case-gallery-card case-section-image-wrapper--interactive"
+                      :class="{ 'is-loaded': true, 'is-multi': section.images.length > 1 }"
+                      @click="openImageViewer(section.images, getSectionImageIndex(section), stripEmojis(section.title)); playClick()"
+                      @mouseenter="playHover"
+                    >
+                      <button v-if="section.images.length > 1" type="button" class="case-gallery-nav case-gallery-nav--prev" @click.stop="setSectionImageIndex(section, getSectionImageIndex(section) - 1); playClick()" :aria-label="t('modals.prev')"><ArrowLeft :size="18" aria-hidden="true" /></button>
+                      <img :src="section.images[getSectionImageIndex(section)]" :alt="`Illustration de ${stripEmojis(section.title)}`" data-hide-on-error="1" @load="markImageLoaded" @error="handleImgError" />
+                      <button v-if="section.images.length > 1" type="button" class="case-gallery-nav case-gallery-nav--next" @click.stop="setSectionImageIndex(section, getSectionImageIndex(section) + 1); playClick()" :aria-label="t('modals.next')"><ArrowRight :size="18" aria-hidden="true" /></button>
+                      <span class="case-gallery-hint">{{ t('modals.click_enlarge') }}</span>
+                    </figure>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Ressources & Téléchargements -->
+          <div v-if="caseStudyItem.github_url || caseStudyItem.demo_url || casePdfUrl" class="project-fullpage__resources">
+            <h3>{{ t('modals.project_resources') }}</h3>
+            <div class="resources-btn-row">
+              <a v-if="caseStudyItem.github_url" :href="caseStudyItem.github_url" target="_blank" rel="noreferrer" class="button secondary" @click="playClick" @mouseenter="playHover">{{ t('modals.github') }}</a>
+              <a v-if="casePdfUrl" :href="casePdfUrl" target="_blank" rel="noreferrer" class="button secondary" @click="playClick" @mouseenter="playHover">{{ t('modals.pdf') }}</a>
+              <a v-if="caseStudyItem.demo_url" :href="caseStudyItem.demo_url" target="_blank" rel="noreferrer" class="button primary" @click="playClick" @mouseenter="playHover">{{ t('modals.demo_online') }}</a>
+            </div>
+          </div>
+        </div>
+        </template>
+
+        <!-- Bouton bas de page pour revenir facilement -->
+        <div class="project-fullpage__footer-bar">
+          <button
+            class="button button-pill primary"
+            type="button"
+            @click="closeCaseStudy(); playClick()"
+            @mouseenter="playHover"
+          >
+            <ArrowLeft :size="18" />
+            <span>{{ locale === 'en' ? 'Back to portfolio' : 'Retour aux réalisations' }}</span>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         MODALE CLASSIQUE POUR LES AUTRES ÉLÉMENTS (COMPÉTENCES, PARCOURS, BLOG)
+    ════════════════════════════════════════════════════════════ -->
+    <div v-else-if="caseStudyItem" class="modal-backdrop" role="presentation" @click.self="closeCaseStudy(); playClick()">
       <section
         ref="caseModal"
         :class="[
           'case-modal', 
           { 
-            'case-modal--project': normalizeType(caseStudyItem.type) === 'realisation',
             'case-modal--skill': normalizeType(caseStudyItem.type) === 'competence'
           }
         ]"
@@ -528,17 +781,12 @@
           </button>
         </div>
 
-        <!-- En-tête générique pour réalisation, parcours et blog (la fiche compétence a son propre en-tête dédié) -->
+        <!-- En-tête générique pour parcours et blog (la fiche compétence a son propre en-tête dédié) -->
         <div v-if="normalizeType(caseStudyItem.type) !== 'competence'" class="case-hero" :class="{ 'case-hero--has-image': Boolean(casePrimaryImage) }">
           <div class="case-hero-copy" :style="storyStyle(0)">
             <PillBadge :tone="tagTone(caseStudyItem.category)">{{ stripEmojis(caseStudyItem.category) }}</PillBadge>
             <h2 id="case-title">{{ stripEmojis(caseStudyItem.title) }}</h2>
             <p>{{ stripEmojis(caseStudyItem.description) }}</p>
-            <div v-if="normalizeType(caseStudyItem.type) === 'realisation' && (caseStudyItem.demo_url || caseStudyItem.github_url || (!isSocProject && casePdfUrl))" class="project-quick-actions">
-              <a v-if="caseStudyItem.demo_url" :href="caseStudyItem.demo_url" target="_blank" rel="noreferrer" class="project-action project-action--primary" @click="playClick" @mouseenter="playHover"><ExternalLink :size="18" aria-hidden="true" /><span>{{ t('modals.demo') }}</span></a>
-              <a v-if="caseStudyItem.github_url" :href="caseStudyItem.github_url" target="_blank" rel="noreferrer" class="project-action" @click="playClick" @mouseenter="playHover"><Github :size="18" aria-hidden="true" /><span>{{ t('modals.source') }}</span></a>
-              <a v-if="!isSocProject && casePdfUrl" :href="casePdfUrl" target="_blank" rel="noreferrer" class="project-action" @click="playClick" @mouseenter="playHover"><FileText :size="18" aria-hidden="true" /><span>{{ t('modals.pdf') }}</span></a>
-            </div>
           </div>
           <figure v-if="casePrimaryImage" class="case-hero-visual case-main-visual" :class="{ 'is-loaded': caseHeroImageLoaded }" :style="storyStyle(1)">
             <img
@@ -555,70 +803,8 @@
           </figure>
         </div>
 
-        <!-- ===== REALISATION: Vue immersive (SOC timeline ou galerie moodboard) ===== -->
-        <template v-if="normalizeType(caseStudyItem.type) === 'realisation'">
-          <!-- SOC Project → Timeline verticale & Visualisation Interactive -->
-          <div v-if="isSocProject" class="case-immersive-block" :style="storyStyle(casePrimaryImage ? 2 : 1)">
-            <ProjectTimeline
-              :pdf-url="casePdfUrl"
-              @open-lightbox="(imgs, idx, title) => { openImageViewer(imgs, idx, title); playClick(); }"
-            />
-          </div>
-
-          <!-- Autres projets → Galerie moodboard + case study classique -->
-          <template v-else>
-            <div v-if="caseDetailImages.length" class="case-immersive-block" :style="storyStyle(casePrimaryImage ? 2 : 1)">
-              <ProjectGallery
-                :images="caseDetailImages"
-                :project-title="stripEmojis(caseStudyItem.title)"
-                :tools="caseStudyStack"
-                @open-lightbox="(idx) => { openImageViewer(caseDetailImages, idx, stripEmojis(caseStudyItem.title)); playClick(); }"
-              />
-            </div>
-
-            <!-- Case study sections -->
-            <div class="case-layout">
-              <aside class="case-summary" aria-label="Informations du projet" :style="storyStyle(casePrimaryImage ? 3 : 2)">
-                <strong>{{ t('modals.key_info') }}</strong>
-                <p v-if="caseStudyItem.subtitle" class="case-summary-period">{{ stripEmojis(caseStudyItem.subtitle) }}</p>
-                <ul v-if="caseStudyStack.length">
-                  <li v-for="entry in caseStudyStack" :key="entry">{{ entry }}</li>
-                </ul>
-                <p v-else class="case-summary-empty">{{ t('empty.skills_coming') }}</p>
-              </aside>
-              <div class="case-timeline">
-                <article v-for="(section, index) in activeCaseStudy" :key="section.title" class="case-step" :class="{ 'is-active': activeCaseStepIndex === index, 'is-past': activeCaseStepIndex > index }" :style="storyStyle((casePrimaryImage ? 4 : 3) + index)">
-                  <span>{{ section.number }}</span>
-                  <div>
-                    <h3>{{ section.title }}</h3>
-                    <p style="white-space: pre-wrap;">{{ stripEmojis(section.body) }}</p>
-                    <div v-if="section.images?.length" class="case-section-gallery">
-                      <figure class="case-section-image-wrapper case-gallery-card case-section-image-wrapper--interactive" :class="{ 'is-loaded': true, 'is-multi': section.images.length > 1 }" @click="openImageViewer(section.images, getSectionImageIndex(section), stripEmojis(section.title)); playClick()" @mouseenter="playHover">
-                        <button v-if="section.images.length > 1" type="button" class="case-gallery-nav case-gallery-nav--prev" @click.stop="setSectionImageIndex(section, getSectionImageIndex(section) - 1); playClick()" :aria-label="t('modals.prev')"><ArrowLeft :size="18" aria-hidden="true" /></button>
-                        <img :src="section.images[getSectionImageIndex(section)]" :alt="`Illustration de ${stripEmojis(section.title)}`" data-hide-on-error="1" @load="markImageLoaded" @error="handleImgError" />
-                        <button v-if="section.images.length > 1" type="button" class="case-gallery-nav case-gallery-nav--next" @click.stop="setSectionImageIndex(section, getSectionImageIndex(section) + 1); playClick()" :aria-label="t('modals.next')"><ArrowRight :size="18" aria-hidden="true" /></button>
-                        <span class="case-gallery-hint">{{ t('modals.click_enlarge') }}</span>
-                      </figure>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            </div>
-
-            <!-- Resources (shown for non-SOC realisations) -->
-            <div v-if="caseStudyItem.github_url || caseStudyItem.demo_url || casePdfUrl" class="case-resources" :style="storyStyle(10)">
-              <strong>{{ t('modals.project_resources') }}</strong>
-              <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
-                 <a v-if="caseStudyItem.github_url" :href="caseStudyItem.github_url" target="_blank" rel="noreferrer" class="button secondary" @click="playClick" @mouseenter="playHover">{{ t('modals.github') }}</a>
-                 <a v-if="casePdfUrl" :href="casePdfUrl" target="_blank" rel="noreferrer" class="button secondary" @click="playClick" @mouseenter="playHover">{{ t('modals.pdf') }}</a>
-                 <a v-if="caseStudyItem.demo_url" :href="caseStudyItem.demo_url" target="_blank" rel="noreferrer" class="button primary" @click="playClick" @mouseenter="playHover">{{ t('modals.demo_online') }}</a>
-              </div>
-            </div>
-          </template>
-        </template>
-
         <!-- ===== COMPETENCE / STACK & OUTILS: Vue Fiche Technique & Bento Interactive ===== -->
-        <template v-else-if="normalizeType(caseStudyItem.type) === 'competence'">
+        <template v-if="normalizeType(caseStudyItem.type) === 'competence'">
           <div class="case-skill-body">
             <SkillDetailView
               :item="caseStudyItem"
@@ -839,7 +1025,7 @@
 
 <script setup>
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, onUnmounted, onErrorCaptured } from 'vue';
-import { LockKeyhole, Plus, ArrowLeft, ArrowUp, ArrowRight, ArrowDown, CheckCircle, FileDown, FileText, ExternalLink, Github, Linkedin, Mail, X, SearchX, ShieldCheck, Terminal, Share2, Moon, Sun, Sparkles } from 'lucide-vue-next';
+import { LockKeyhole, Plus, ArrowLeft, ArrowUp, ArrowRight, ArrowDown, CheckCircle, FileDown, FileText, ExternalLink, Github, Linkedin, Mail, X, SearchX, ShieldCheck, Terminal, Share2, Moon, Sun, Sparkles, FolderTree, Layers } from 'lucide-vue-next';
 import { useTheme } from './composables/useTheme.js';
 import { useI18n } from './i18n/index.js';
 import { useBgAnimation } from './composables/useBgAnimation.js';
@@ -863,6 +1049,7 @@ const ItemForm = defineAsyncComponent(() => import('./components/ItemForm.vue'))
 const ImageLightbox = defineAsyncComponent(() => import('./components/ImageLightbox.vue'));
 const SkillDetailView = defineAsyncComponent(() => import('./components/SkillDetailView.vue'));
 const TagManager = defineAsyncComponent(() => import('./components/TagManager.vue'));
+const ProjectTreeDiagram = defineAsyncComponent(() => import('./components/ProjectTreeDiagram.vue'));
 
 // ── Thème & i18n ──────────────────────────────────────────────
 const { isDark, toggleTheme } = useTheme();
@@ -1164,6 +1351,7 @@ const credentials = reactive({ username: '', password: '' });
 const showScrollToTop = ref(false);
 const cursorPosition = reactive({ x: -100, y: -100 });
 const cursorStyle = computed(() => ({ transform: `translate3d(${cursorPosition.x - 18}px, ${cursorPosition.y - 18}px, 0)` }));
+const projectViewMode = ref('detail'); // 'detail' | 'tree'
 
 let revealObserver;
 let prefersReducedMotion;
@@ -1291,19 +1479,25 @@ function previousImage() {
 }
 
 function handleGlobalKeydown(e) {
-  if (!imageViewerOpen.value) return;
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    closeImageViewer();
+  if (imageViewerOpen.value) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeImageViewer();
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      nextImage();
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      previousImage();
+    }
     return;
   }
-  if (e.key === 'ArrowRight') {
+  if (caseStudyItem.value && e.key === 'Escape') {
     e.preventDefault();
-    nextImage();
-  }
-  if (e.key === 'ArrowLeft') {
-    e.preventDefault();
-    previousImage();
+    closeCaseStudy();
   }
 }
 
@@ -1338,6 +1532,11 @@ const casePdfUrl = computed(() => {
     return '/Memoire_SOC_PANESS_Samnick_Biga.pdf';
   }
   return itemPdf ? resolveAssetUrl(itemPdf) : '';
+});
+
+// Identifies Realisation projects (opened in full-page mode)
+const isRealisationCase = computed(() => {
+  return caseStudyItem.value && normalizeType(caseStudyItem.value.type) === 'realisation';
 });
 
 // Identifies SOC projects: item whose category, title, description or tools contains "soc", "wazuh" or "siem"
@@ -1566,20 +1765,40 @@ onMounted(async () => {
   if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
     window.requestIdleCallback(() => {
       loadItems();
-      loadVeille();
     }, { timeout: 2500 });
   } else {
     window.setTimeout(() => {
       loadItems();
-      loadVeille();
     }, 1200);
   }
-  veilleTimer = window.setInterval(loadVeille, 60000);
+  setupVeilleLazyLoad();
   window.addEventListener('scroll', handleScroll, { passive: true });
   if (!isTouchDevice) {
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
   }
 });
+
+let veilleObserver = null;
+let veilleLoaded = false;
+
+function setupVeilleLazyLoad() {
+  const veilleEl = document.getElementById('veille');
+  if (!veilleEl || !('IntersectionObserver' in window)) {
+    window.setTimeout(loadVeille, 4500);
+    return;
+  }
+  veilleObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting && !veilleLoaded) {
+        veilleLoaded = true;
+        veilleObserver?.disconnect();
+        loadVeille();
+      }
+    },
+    { rootMargin: '300px' }
+  );
+  veilleObserver.observe(veilleEl);
+}
 
 onUnmounted(() => {
   if (typewriterTimeout) clearTimeout(typewriterTimeout);
@@ -1588,16 +1807,16 @@ onUnmounted(() => {
   if (clockTimer) window.clearInterval(clockTimer);
   if (veilleTimer) window.clearInterval(veilleTimer);
   revealObserver?.disconnect();
+  veilleObserver?.disconnect();
   window.removeEventListener('scroll', updatePhotoParallax);
   window.removeEventListener('scroll', handleScroll);
   window.removeEventListener('pointermove', handlePointerMove);
   document.removeEventListener('keydown', handleGlobalKeydown);
+  document.body.classList.remove('project-fullpage-open');
 });
 
 function handleScroll() {
-  const scrollPosition = window.scrollY || document.documentElement.scrollTop;
-  const pageHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-  showScrollToTop.value = scrollPosition > (pageHeight * 0.4);
+  showScrollToTop.value = (window.scrollY || window.pageYOffset) > 600;
 }
 
 function scrollToTop() {
@@ -1619,16 +1838,26 @@ async function loadItems() {
         type: normalizeType(item.type),
       }));
     }
-    const rawTestimonials = await getTestimonials(authState.token);
-    if (rawTestimonials && rawTestimonials.length) {
-      testimonials.value = rawTestimonials;
-    }
     await nextTick();
     setupScrollReveal();
   } catch (error) {
     if (error?.status === 401 || error?.status === 403) clearToken();
   } finally {
     loading.value = false;
+  }
+
+  // Charger les témoignages en arrière-plan sans bloquer l'état de chargement des items
+  loadTestimonials();
+}
+
+async function loadTestimonials() {
+  try {
+    const rawTestimonials = await getTestimonials(authState.token);
+    if (rawTestimonials && rawTestimonials.length) {
+      testimonials.value = rawTestimonials;
+    }
+  } catch {
+    // non-bloquant
   }
 }
 
@@ -1678,7 +1907,19 @@ function openCaseStudy(item) {
   caseStudyItem.value = item;
   caseProgress.value = 0;
   resetCaseImageIndexes();
-  nextTick(updateCaseProgress);
+  projectViewMode.value = 'detail';
+
+  if (normalizeType(item?.type) === 'realisation') {
+    document.body.classList.add('project-fullpage-open');
+    if (lenis) lenis.stop();
+  }
+
+  nextTick(() => {
+    if (caseModal.value) {
+      caseModal.value.scrollTop = 0;
+    }
+    updateCaseProgress();
+  });
 }
 
 function closeCaseStudy() {
@@ -1689,6 +1930,9 @@ function closeCaseStudy() {
   activeCaseStepIndex.value = -1;
   closeImageViewer();
   resetCaseImageIndexes();
+
+  document.body.classList.remove('project-fullpage-open');
+  if (lenis) lenis.start();
 }
 
 function handleCaseHeroImageLoad(e) {
@@ -1747,6 +1991,8 @@ function setupScrollReveal() {
 }
 
 function setupPhotoParallax() {
+  const isTouch = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+  if (isTouch) return;
   window.addEventListener('scroll', updatePhotoParallax, { passive: true });
 }
 

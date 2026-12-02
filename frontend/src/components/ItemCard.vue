@@ -7,6 +7,9 @@
           :src="imagesList[currentImageIndex]"
           :alt="`Image de ${item.title}`"
           loading="lazy"
+          decoding="async"
+          width="320"
+          height="200"
           @error="handleImageError"
         />
       </Transition>
@@ -103,14 +106,31 @@ const pdfUrl = computed(() => resolveAssetUrl(props.item.content?.pdf_url || '')
 
 onMounted(() => {
   if (imagesList.value.length > 1) {
-    timer = setInterval(() => {
-      currentImageIndex.value = (currentImageIndex.value + 1) % imagesList.value.length;
-    }, 3200);
+    const startTimer = () => {
+      if (!timer) {
+        timer = setInterval(() => {
+          currentImageIndex.value = (currentImageIndex.value + 1) % imagesList.value.length;
+        }, 3200);
+      }
+    };
+    const stopTimer = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopTimer();
+      else startTimer();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    startTimer();
+    // Store cleanup for unmount
+    onBeforeUnmount(() => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      stopTimer();
+    });
   }
-});
-
-onBeforeUnmount(() => {
-  if (timer) clearInterval(timer);
 });
 
 const FALLBACK_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=';
@@ -180,7 +200,7 @@ function handleImageError(e) {
 }
 
 .item-card:hover .item-card__image-container img {
-  transform: scale(1.05) rotate(5deg);
+  transform: scale(1.07);
 }
 
 .item-card__links {
