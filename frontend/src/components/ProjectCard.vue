@@ -185,14 +185,30 @@ function handleImageError(e) {
 
 onMounted(() => {
   if (imagesList.value.length > 1) {
-    timer = setInterval(() => {
-      currentImageIndex.value = (currentImageIndex.value + 1) % imagesList.value.length;
-    }, 3800);
+    const startTimer = () => {
+      if (!timer) {
+        timer = setInterval(() => {
+          currentImageIndex.value = (currentImageIndex.value + 1) % imagesList.value.length;
+        }, 3800);
+      }
+    };
+    const stopTimer = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopTimer();
+      else startTimer();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    startTimer();
+    onBeforeUnmount(() => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      stopTimer();
+    });
   }
-});
-
-onBeforeUnmount(() => {
-  if (timer) clearInterval(timer);
 });
 </script>
 

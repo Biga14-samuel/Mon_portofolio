@@ -1,9 +1,12 @@
 import smtplib
+import time
+import threading
 from email.message import EmailMessage
 from fastapi import (
-    Depends, FastAPI, HTTPException, Request, Response, status,
+    Depends, FastAPI, HTTPException, Query, Request, Response, status,
     UploadFile, File,
 )
+from fastapi.middleware.gzip import GZipMiddleware
 import logging
 import requests
 
@@ -41,6 +44,7 @@ except Exception as exc:
 
 from .schemas import (
     ContactRequest,
+    ItemContent,
     ItemCreate,
     ItemRead,
     ItemType,
@@ -57,6 +61,10 @@ from .schemas import (
 app = FastAPI(title="Portfolio API", version="1.0.0")
 settings = get_settings()
 
+# ── GZip : compresse toutes les réponses JSON/HTML > 500 bytes
+# Réduit la bande passante de ~70% pour les gros payloads
+app.add_middleware(GZipMiddleware, minimum_size=500)
+
 # Setup Rate Limiter
 limiter = Limiter(key_func=get_client_ip)
 app.state.limiter = limiter
@@ -70,6 +78,41 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+# ── Cache mémoire TTL (thread-safe) ──────────────────────────────────────────
+# Évite de taper SQLite à chaque requête. 50 users = 1 seule requête DB / 60s.
+class _TTLCache:
+    """Cache mémoire simple avec expiration par clé."""
+    def __init__(self):
+        self._store: dict = {}
+        self._lock = threading.Lock()
+
+    def get(self, key: str):
+        with self._lock:
+            entry = self._store.get(key)
+            if entry and time.monotonic() < entry["exp"]:
+                return entry["val"]
+            return None
+
+    def set(self, key: str, val, ttl: int = 60):
+        with self._lock:
+            self._store[key] = {"val": val, "exp": time.monotonic() + ttl}
+
+    def delete(self, key: str):
+        with self._lock:
+            self._store.pop(key, None)
+
+    def invalidate_prefix(self, prefix: str):
+        """Supprime toutes les entrées dont la clé commence par prefix."""
+        with self._lock:
+            keys = [k for k in self._store if k.startswith(prefix)]
+            for k in keys:
+                del self._store[k]
+
+
+_cache = _TTLCache()
+# ─────────────────────────────────────────────────────────────────────────────
+
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
@@ -114,11 +157,29 @@ def login(
 
 
 @app.get("/api/items", response_model=list[ItemRead])
-def list_items(type: ItemType | None = None, db: Session = Depends(get_db)) -> list[Item]:
+def list_items(
+    response: Response,
+    type: ItemType | None = None,
+    skip: int = Query(default=0, ge=0, description="Nombre d'éléments à sauter"),
+    limit: int = Query(default=100, ge=1, le=200, description="Nombre max d'éléments à retourner"),
+    db: Session = Depends(get_db),
+) -> list[Item]:
+    cache_key = f"items:{type}:{skip}:{limit}"
+    cached = _cache.get(cache_key)
+    if cached is not None:
+        response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=30"
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     query = select(Item).order_by(Item.display_order.asc(), Item.created_at.desc(), Item.id.desc())
     if type is not None:
         query = query.where(Item.type == type)
-    return list(db.scalars(query))
+    query = query.offset(skip).limit(limit)
+    result = list(db.scalars(query))
+    _cache.set(cache_key, result, ttl=60)
+    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=30"
+    response.headers["X-Cache"] = "MISS"
+    return result
 
 from .veille import get_veille_payload
 
