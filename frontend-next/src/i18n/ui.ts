@@ -19,6 +19,8 @@ export const ui = {
     'projects.featured.meta': '5 VMs (VirtualBox NAT) · 9 phases · 4 scénarios · 0 FCFA',
     'projects.featured.desc':
       'Architecture SIEM/SOC complète réalisée en laboratoire personnel : collecte de journaux, détection d’intrusions et réponse aux incidents.',
+    'testimonials.heading': 'Témoignages',
+    'testimonials.empty': 'Témoignages vérifiés en cours d’ajout.',
     'contact.heading': 'Me contacter',
     'contact.lead': 'Disponible pour un stage, un emploi junior ou une mission en réseaux et cybersécurité.',
     'contact.name': 'Nom complet',
@@ -49,6 +51,8 @@ export const ui = {
     'projects.featured.meta': '5 VMs (VirtualBox NAT) · 9 phases · 4 scenarios · 0 FCFA',
     'projects.featured.desc':
       'Complete SIEM/SOC architecture built in a personal lab: log collection, intrusion detection, and incident response.',
+    'testimonials.heading': 'Testimonials',
+    'testimonials.empty': 'Verified testimonials coming soon.',
     'contact.heading': 'Contact me',
     'contact.lead': 'Available for an internship, junior role, or network and cybersecurity mission.',
     'contact.name': 'Full name',
