@@ -1,5 +1,5 @@
 <template>
-  <section v-if="editable || testimonials.length >= 3" id="temoignages" class="content-section testimonials-section" aria-labelledby="testimonials-title">
+  <section id="temoignages" class="content-section testimonials-section" aria-labelledby="testimonials-title">
     <div class="section-heading">
       <h2 id="testimonials-title">{{ t('sections.testimonials') }}</h2>
     </div>
