@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { t, type Locale } from '@/i18n/ui';
 import { ContactForm } from '@/components/ContactForm';
-import { getProjects, getSkills } from '@/lib/content';
+import { getProjects, getSkills, getTestimonials } from '@/lib/content';
 
 export function PortfolioHome({ locale }: { locale: Locale }) {
   const projects = getProjects();
   const skills = getSkills();
+  const testimonials = getTestimonials();
   return (
     <div className="min-h-screen bg-[#0f172a] text-[#f8fafc]">
       <header className="border-b border-slate-800">
@@ -120,6 +121,27 @@ export function PortfolioHome({ locale }: { locale: Locale }) {
               </div>
             ))}
           </div>
+        </section>
+
+        <section id="testimonials" className="border-t border-slate-800 py-12">
+          <h2 className="text-2xl font-bold text-slate-50">{t(locale, 'testimonials.heading')}</h2>
+          {testimonials.length === 0 ? (
+            <p className="mt-4 text-base text-slate-400">{t(locale, 'testimonials.empty')}</p>
+          ) : (
+            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+              {testimonials.map((item) => (
+                <blockquote
+                  key={item.id}
+                  className="rounded-xl border border-slate-800 bg-slate-900 p-6"
+                >
+                  <p className="text-base text-slate-200">« {item[locale].quote} »</p>
+                  <footer className="mt-4 text-sm text-slate-400">
+                    <strong className="text-slate-100">{item.author}</strong> — {item.role}
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          )}
         </section>
 
         <section id="contact" className="border-t border-slate-800 py-12">

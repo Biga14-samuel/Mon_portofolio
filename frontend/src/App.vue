@@ -103,14 +103,6 @@
             <li>{{ t('hero.work') }}</li>
           </ul>
           <div class="hero-actions">
-            <a class="button button-pill primary" href="#realisations" @click="playClick" @mouseenter="playHover">
-              {{ t('hero.cta_projects') }}
-              <span class="icon-circle"><ArrowDown :size="16" /></span>
-            </a>
-            <a class="button button-pill secondary" href="#contact" @click="playClick" @mouseenter="playHover">
-              {{ t('hero.cta_contact') }}
-              <span class="icon-circle"><ArrowRight :size="16" /></span>
-            </a>
             <a class="button button-pill tertiary" href="/CV_Samnick_Biga_Raoul_Aubin.pdf" download="CV_Samnick_Biga_Raoul_Aubin.pdf" @click="playClick" @mouseenter="playHover">
               {{ t('hero.cta_cv') }}
               <span class="icon-circle"><FileDown :size="16" /></span>
@@ -150,6 +142,7 @@
           <img src="/Logos/hgy.webp" alt="Hôpital Général de Yaoundé" title="Hôpital Général de Yaoundé" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
           <img src="/Logos/hcy.webp" alt="Hôpital Central de Yaoundé" title="Hôpital Central de Yaoundé" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
           <img src="/Logos/cury.webp" alt="CURY" title="CURY" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
+          <img src="/Logos/vision-finance.png" alt="Vision Finance S.A" title="Vision Finance S.A" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
         </div>
       </section>
 

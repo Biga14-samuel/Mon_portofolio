@@ -24,8 +24,17 @@ const skillGroupSchema = z.object({
   en: z.object({ category: z.string().min(2), items: z.array(z.string()).min(1) }),
 });
 
+const testimonialSchema = z.object({
+  id: z.string().min(2),
+  author: z.string().min(2),
+  role: z.string().min(2),
+  fr: z.object({ quote: z.string().min(10) }),
+  en: z.object({ quote: z.string().min(10) }),
+});
+
 export type Project = z.infer<typeof projectSchema>;
 export type SkillGroup = z.infer<typeof skillGroupSchema>;
+export type Testimonial = z.infer<typeof testimonialSchema>;
 
 const contentDir = path.join(process.cwd(), 'content');
 
@@ -46,4 +55,12 @@ export function getSkills(): SkillGroup[] {
 
   const raw = JSON.parse(fs.readFileSync(skillsPath, 'utf-8'));
   return z.array(skillGroupSchema).parse(raw);
+}
+
+export function getTestimonials(): Testimonial[] {
+  const testimonialsPath = path.join(contentDir, 'testimonials.json');
+  if (!fs.existsSync(testimonialsPath)) return [];
+
+  const raw = JSON.parse(fs.readFileSync(testimonialsPath, 'utf-8'));
+  return z.array(testimonialSchema).parse(raw);
 }
