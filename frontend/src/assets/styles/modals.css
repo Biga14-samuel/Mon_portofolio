@@ -229,6 +229,12 @@ td {
   transform: scale(1.05);
 }
 
+.logo-wall-grid img.logo-square-bg {
+  background: #ffffff;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
 @media (max-width: 768px) {
   .logo-wall-grid { gap: 24px; }
   .logo-wall-grid img { width: 42px; height: 42px; }

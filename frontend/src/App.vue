@@ -56,7 +56,7 @@
           <a href="#competences" @click="playClick" @mouseenter="playHover">{{ t('nav.stack') }}</a>
           <a href="#realisations" @click="playClick" @mouseenter="playHover">{{ t('nav.projects') }}</a>
           <a href="#blog" @click="playClick" @mouseenter="playHover">{{ t('nav.blog') }}</a>
-          <a v-if="Boolean(authState.token) || testimonials.length >= 3" href="#temoignages" @click="playClick" @mouseenter="playHover">{{ t('nav.testimonials') }}</a>
+          <a href="#temoignages" @click="playClick" @mouseenter="playHover">{{ t('nav.testimonials') }}</a>
           <a href="#veille" @click="playClick" @mouseenter="playHover">{{ t('nav.watch') }}</a>
           <a href="#contact" @click="playClick" @mouseenter="playHover">{{ t('nav.contact') }}</a>
           <button v-if="!authState.token" class="nav-button" type="button" @click.stop="showLogin = true; menuOpen = false; playClick()" @mouseenter="playHover">{{ t('nav.admin') }}</button>
@@ -142,7 +142,7 @@
           <img src="/Logos/hgy.webp" alt="Hôpital Général de Yaoundé" title="Hôpital Général de Yaoundé" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
           <img src="/Logos/hcy.webp" alt="Hôpital Central de Yaoundé" title="Hôpital Central de Yaoundé" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
           <img src="/Logos/cury.webp" alt="CURY" title="CURY" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
-          <img src="/Logos/vision-finance.png" alt="Vision Finance S.A" title="Vision Finance S.A" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
+          <img src="/Logos/vision-finance.png" class="logo-square-bg" alt="Vision Finance S.A" title="Vision Finance S.A" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
         </div>
       </section>
 
@@ -381,7 +381,6 @@
       </div>
 
       <TestimonialSection 
-        v-if="Boolean(authState.token) || testimonials.length >= 3"
         :testimonials="testimonials"
         :editable="Boolean(authState.token)"
         :loading="loading"
