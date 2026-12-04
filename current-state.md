@@ -98,7 +98,12 @@ Un `current-state.md` complété (version 1.0), un **top 10 des problèmes** ave
   - `frontend/index.html` contient une CSP en balise `<meta>` avec `'unsafe-inline'` et `'unsafe-eval'`, et charge Google Fonts en externe.
   - `vercel.json` définit `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`, mais **pas** `Content-Security-Policy` ni `Strict-Transport-Security`.
 - **CI/CD & Hébergement (`.github/workflows/deploy.yml`, `vercel.json`)** : double déploiement actif (GitHub Pages sur `push main` + Vercel).
-- **À mesurer sous WSL2** : `npm audit`, `pip-audit`, `pytest`, `npm run build`, Lighthouse mobile/desktop, `gitleaks`.
+- **Mesures effectuées (2026-12-04, Windows)** :
+  - `npm audit --omit=dev` (`frontend/`) : **2 vulnérabilités `high`** (`source-map-js` 1.0.0–1.2.1, `vite` 8.2.0–8.2.2 ; correctif disponible via `npm audit fix`).
+  - `npm run build` (`frontend/`) : **succès en 6,54 s** ; bundle principal `index-tiXK160K.js` = 288,01 kB (**96,97 kB gzip**, sous le budget de 170 Ko).
+  - En-têtes HTTP (`curl.exe -sI https://raoulbiga-phi.vercel.app/`) : `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Permissions-Policy` présents ; **aucun en-tête HTTP `Content-Security-Policy`**.
+  - HTML initial (`curl.exe -s https://raoulbiga-phi.vercel.app/`) : `<body><div id="app"></div></body>` confirmé (rendu 100 % côté client).
+- **Non mesuré sur ce poste** : `pytest` et `pip-audit` (`backend/.venv/Scripts/pytest.exe` pointe vers `C:\Python314\python.exe` introuvable ; WSL2 non installé), Lighthouse mobile/desktop, `gitleaks`.
 
 ## Historique
 | Date | Changement |
