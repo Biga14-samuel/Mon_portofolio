@@ -151,9 +151,6 @@
 [data-theme="dark"] .about-card p {
   color: #cbd5e1;
 }
-[data-theme="dark"] .giant-watermark {
-  color: rgba(255, 255, 255, 0.03);
-}
 
 /* ── Featured card dark ── */
 [data-theme="dark"] .featured-project-card {
@@ -286,7 +283,7 @@
 
 /* ── Contact section dark : Élégance Cyber-Executive ── */
 [data-theme="dark"] .contact-section--artistic {
-  background: linear-gradient(135deg, #0b1120 0%, #111827 50%, #1e1b4b 100%) !important;
+  background: #111827 !important;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
 }
@@ -364,14 +361,14 @@
 
 /* ── Boutons généraux dark ── */
 [data-theme="dark"] .button.primary {
-  background: linear-gradient(135deg, #ff7844, #e95420);
+  background: #c44111;
   color: #ffffff;
   border: none;
-  box-shadow: 0 8px 24px rgba(233, 84, 32, 0.35);
+  box-shadow: 0 8px 24px rgba(196, 65, 17, 0.35);
 }
 [data-theme="dark"] .button.primary:hover {
-  background: linear-gradient(135deg, #ff8c5e, #f0602c);
-  box-shadow: 0 12px 30px rgba(233, 84, 32, 0.5);
+  background: #a03108;
+  box-shadow: 0 12px 30px rgba(196, 65, 17, 0.5);
   transform: translateY(-2px);
 }
 [data-theme="dark"] .button.quaternary {
@@ -411,10 +408,10 @@
   color: var(--muted);
 }
 [data-theme="dark"] .marquee-edge--left {
-  background: linear-gradient(to right, var(--surface), transparent);
+  display: none;
 }
 [data-theme="dark"] .marquee-edge--right {
-  background: linear-gradient(to left, var(--surface), transparent);
+  display: none;
 }
 
 /* ── Modals dark ── */
@@ -503,12 +500,7 @@
 [data-theme="dark"] .skeleton-title::after,
 [data-theme="dark"] .skeleton-text::after,
 [data-theme="dark"] .skeleton-circle::after {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.09) 50%,
-    transparent 100%
-  );
+  background: rgba(255, 255, 255, 0.06);
 }
 
 /* ── Footer dark ── */
@@ -734,9 +726,7 @@ footer {
 /* ── Stack & Outils (fond orange + cartes blanches) dark ── */
 [data-theme="dark"] .stack-section.blueprint-bg {
   background-color: #0f172a !important;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
+  background-image: none !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 24px 52px rgba(0, 0, 0, 0.5) !important;
 }

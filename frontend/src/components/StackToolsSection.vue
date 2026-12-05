@@ -131,13 +131,17 @@
       </div>
     </div>
 
-    <!-- État vide si recherche sans résultat -->
-    <div v-else class="stack-no-results glass-card">
+    <!-- État vide (aucune compétence ou recherche sans résultat) -->
+    <div v-else-if="searchQuery" class="stack-no-results glass-card">
       <Search :size="32" class="empty-search-icon" />
       <h3>{{ locale === 'en' ? `No skill found for "${searchQuery}"` : `Aucune compétence trouvée pour "${searchQuery}"` }}</h3>
       <button type="button" class="button secondary" @click="searchQuery = ''">
         {{ locale === 'en' ? 'Reset search' : 'Réinitialiser la recherche' }}
       </button>
+    </div>
+    <div v-else class="stack-no-results glass-card">
+      <Search :size="32" class="empty-search-icon" />
+      <p>{{ empty }}</p>
     </div>
   </section>
 </template>
@@ -281,9 +285,7 @@ const filteredRealizationGroups = computed(() => {
   padding: clamp(28px, 5vw, 44px);
   border-radius: 24px;
   background-color: var(--ubuntu-orange);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-image: none;
   background-size: 28px 28px;
   border: 1px solid rgba(169, 46, 7, 0.35);
   box-shadow: 0 24px 52px rgba(169, 46, 7, 0.22);
@@ -584,9 +586,7 @@ const filteredRealizationGroups = computed(() => {
    ========================================================================== */
 :global([data-theme="dark"]) .stack-section.blueprint-bg {
   background-color: #0b1120 !important;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) !important;
+  background-image: none !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 24px 52px rgba(0, 0, 0, 0.6) !important;
 }

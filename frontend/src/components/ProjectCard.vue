@@ -2,8 +2,10 @@
   <article
     class="project-card"
     :class="[`project-card--${cardSize}`, { 'project-card--featured': item.featured }]"
+    :style="tiltStyle"
     @mouseenter="handleHover(true)"
-    @mouseleave="handleHover(false)"
+    @mousemove="handlePointerMove"
+    @mouseleave="handlePointerLeave"
   >
     <!-- Image -->
     <div class="project-card__visual">
@@ -172,8 +174,33 @@ const categoryBadgeStyle = computed(() => {
   return { background: c.bg, color: c.color };
 });
 
+const tiltX = ref(0);
+const tiltY = ref(0);
+const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tiltStyle = computed(() => {
+  if (prefersReducedMotion || !hovered.value) return {};
+  return {
+    transform: `perspective(900px) rotateX(${tiltX.value}deg) rotateY(${tiltY.value}deg) translateY(-6px) scale(1.012)`,
+  };
+});
+
 function handleHover(val) {
   hovered.value = val;
+}
+
+function handlePointerMove(e) {
+  if (prefersReducedMotion) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const px = (e.clientX - rect.left) / rect.width - 0.5;
+  const py = (e.clientY - rect.top) / rect.height - 0.5;
+  tiltY.value = Number((px * 5).toFixed(2));
+  tiltX.value = Number((-py * 5).toFixed(2));
+}
+
+function handlePointerLeave() {
+  hovered.value = false;
+  tiltX.value = 0;
+  tiltY.value = 0;
 }
 
 function handleImageError(e) {
@@ -221,11 +248,13 @@ onMounted(() => {
   border-radius: 20px;
   background: var(--surface-card);
   border: 1px solid var(--outline);
+  border-top-color: rgba(255, 255, 255, 0.14);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transform-style: preserve-3d;
   transition:
-    transform 0.38s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.25s cubic-bezier(0.23, 1, 0.32, 1),
     box-shadow 0.38s cubic-bezier(0.23, 1, 0.32, 1),
     border-color 0.3s ease;
   cursor: default;
@@ -272,11 +301,7 @@ onMounted(() => {
 .project-card__overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    160deg,
-    rgba(44, 0, 30, 0.72) 0%,
-    rgba(8, 3, 14, 0.86) 100%
-  );
+  background: rgba(10, 14, 23, 0.88);
   display: flex;
   align-items: flex-end;
   padding: 20px;
@@ -328,7 +353,7 @@ onMounted(() => {
   top: 14px;
   left: -1px;
   padding: 4px 12px 4px 14px;
-  background: linear-gradient(90deg, #e95420, #fca886);
+  background: #e95420;
   color: #fff;
   font-size: 0.72rem;
   font-weight: 800;

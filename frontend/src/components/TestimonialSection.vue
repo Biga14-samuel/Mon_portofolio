@@ -73,7 +73,7 @@
     </div>
 
     <div class="testimonials-actions" style="margin-top: 2rem; text-align: center;">
-      <button class="button primary" @click="$emit('add-testimonial')">{{ t('testimonials.leave') }}</button>
+      <button class="button secondary" @click="$emit('add-testimonial')">{{ t('testimonials.leave') }}</button>
     </div>
   </section>
 </template>
@@ -185,13 +185,11 @@ const marqueeDuration = computed(() => {
 }
 
 .marquee-edge--left {
-  left: 0;
-  background: linear-gradient(to right, var(--surface, #fcfbfb), transparent);
+  display: none;
 }
 
 .marquee-edge--right {
-  right: 0;
-  background: linear-gradient(to left, var(--surface, #fcfbfb), transparent);
+  display: none;
 }
 
 .testimonial-card {

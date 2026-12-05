@@ -114,34 +114,6 @@ td {
 .row-span-1 { grid-row: span 1; }
 .row-span-2 { grid-row: span 2; }
 
-.cursor-orb {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(119, 33, 111, 0.28);
-  background: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 0 0 1px rgba(233, 84, 32, 0.08), 0 0 30px rgba(233, 84, 32, 0.12);
-  backdrop-filter: blur(4px);
-  pointer-events: none;
-  z-index: 30;
-  transition: transform 90ms linear, opacity 180ms ease;
-}
-
-.cursor-orb::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 8px;
-  height: 8px;
-  margin: auto;
-  border-radius: 50%;
-  background: var(--ubuntu-orange);
-  box-shadow: 0 0 0 4px rgba(233, 84, 32, 0.08);
-}
-
 @media (max-width: 900px) {
   .bento-grid { grid-template-columns: repeat(2, 1fr); }
   .col-span-1, .col-span-2, .col-span-3, .col-span-4 { grid-column: span 1; }
@@ -171,62 +143,69 @@ td {
 }
 
 /* =========================================
-   STYLE ÉDITORIAL (Lettrine, Logos)
+   MUR DE LOGOS (Logo Wall avec légendes)
    ========================================= */
 
-/* Lettrine (Drop Cap) */
-.about-lead p:first-of-type::first-letter {
-  float: left;
-  font-size: 6rem;
-  line-height: 0.75;
-  margin-right: 16px;
-  margin-top: 8px;
-  margin-bottom: -4px;
-  color: var(--aubergine);
-  font-weight: 800;
-  font-family: serif; /* Un serif donne le côté très "magazine/livre" */
-}
-
-/* Mur de Logos (Logo Wall) */
 .logo-wall-section {
-  padding: 80px 5%;
+  padding: 56px 5%;
   text-align: center;
   background: var(--bg-color);
-  border-bottom: 1px solid rgba(0,0,0,0.05);
+  border-bottom: 1px solid var(--outline);
 }
 
 .logo-wall-title {
   font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 3px;
+  letter-spacing: 2.5px;
   color: var(--muted);
-  margin-bottom: 40px;
-  font-weight: 600;
+  margin-bottom: 32px;
+  font-weight: 700;
 }
 
 .logo-wall-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, 160px));
   justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 60px;
-  max-width: 1000px;
+  align-items: start;
+  gap: 28px 32px;
+  max-width: 900px;
   margin: 0 auto;
 }
 
+.logo-wall-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  width: 100%;
+}
+
+.logo-wall-item figcaption {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+
 .logo-wall-grid img {
-  width: 50px;
-  height: 50px;
+  width: 52px;
+  height: 52px;
   aspect-ratio: 1;
   object-fit: contain;
-  filter: grayscale(100%) opacity(40%);
-  transition: filter 0.3s ease, transform 0.3s ease;
-  cursor: pointer;
+  border-radius: 12px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--outline);
+  filter: grayscale(20%) opacity(0.88);
+  transition: filter 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
 }
 
 .logo-wall-grid img:hover {
-  filter: grayscale(0%) opacity(100%);
-  transform: scale(1.05);
+  filter: grayscale(0%) opacity(1);
+  transform: translateY(-2px) scale(1.05);
+  border-color: var(--ubuntu-orange);
 }
 
 .logo-wall-grid img.logo-square-bg {
@@ -236,12 +215,16 @@ td {
 }
 
 @media (max-width: 768px) {
-  .logo-wall-grid { gap: 24px; }
-  .logo-wall-grid img { width: 42px; height: 42px; }
+  .logo-wall-grid {
+    grid-template-columns: repeat(2, minmax(100px, 140px));
+    gap: 20px;
+  }
+  .logo-wall-item { width: 100%; }
+  .logo-wall-grid img { width: 44px; height: 44px; }
 }
 
 /* =========================================
-   FRAMER EFFECTS (Grid, Watermark, Pills)
+   FRAMER EFFECTS (Grid, Pills)
    ========================================= */
 
 .blueprint-bg {
@@ -252,24 +235,4 @@ td {
   border-radius: 32px;
   padding: 40px;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.55);
-}
-
-.giant-watermark {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 15vw;
-  font-weight: 900;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 0;
-  user-select: none;
-  letter-spacing: -0.05em;
-}
-
-.giant-watermark::before {
-  content: attr(data-text);
-  color: var(--text);
-  opacity: 0.035;
 }

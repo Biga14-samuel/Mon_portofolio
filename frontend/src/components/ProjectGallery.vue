@@ -156,11 +156,7 @@ function handleImgError(e) {
 .project-gallery__tile-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    160deg,
-    rgba(44, 0, 30, 0.0) 30%,
-    rgba(8, 3, 14, 0.88) 100%
-  );
+  background: rgba(10, 14, 23, 0.84);
   display: flex;
   align-items: flex-end;
   padding: 14px;

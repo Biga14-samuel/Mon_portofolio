@@ -41,8 +41,8 @@ body.project-fullpage-open {
   width: 100vw;
   height: 100vh;
   z-index: 2000;
-  background: #120a18;
-  color: #fdf8ff;
+  background: #0a0e17;
+  color: #f8fafc;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -75,7 +75,7 @@ body.project-fullpage-open {
   display: block;
   height: 100%;
   width: 0;
-  background: linear-gradient(90deg, #e95420, #ff7a45);
+  background: #e95420;
   box-shadow: 0 0 10px rgba(233, 84, 32, 0.6);
   transition: width 120ms linear;
 }
@@ -85,7 +85,7 @@ body.project-fullpage-open {
   position: sticky;
   top: 4px;
   z-index: 60;
-  background: rgba(18, 10, 24, 0.95);
+  background: rgba(10, 14, 23, 0.94);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -171,17 +171,17 @@ body.project-fullpage-open {
   animation: fullpageFadeIn 250ms ease forwards;
 }
 
-html:not(.dark) .project-fullpage__mode-switch {
+html:not([data-theme="dark"]) .project-fullpage__mode-switch {
   background: rgba(43, 18, 48, 0.06);
   border-color: rgba(43, 18, 48, 0.12);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-html:not(.dark) .mode-switch-btn {
+html:not([data-theme="dark"]) .mode-switch-btn {
   color: #5d4860;
 }
 
-html:not(.dark) .mode-switch-btn.active {
+html:not([data-theme="dark"]) .mode-switch-btn.active {
   background: #e95420;
   color: #ffffff;
 }
@@ -250,8 +250,8 @@ html:not(.dark) .mode-switch-btn.active {
 }
 
 .fullpage-action-btn--primary {
-  background: #e95420;
-  border-color: #e95420;
+  background: #c44111;
+  border-color: #c44111;
   color: #ffffff;
 }
 
@@ -302,7 +302,7 @@ html:not(.dark) .mode-switch-btn.active {
   align-items: center;
   padding: 44px;
   border-radius: 32px;
-  background: linear-gradient(145deg, rgba(46, 18, 52, 0.85), rgba(20, 10, 28, 0.95));
+  background: #111827;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
   margin-bottom: 44px;
@@ -507,94 +507,94 @@ html:not(.dark) .mode-switch-btn.active {
 }
 
 /* Mode clair (Light theme) */
-html:not(.dark) .project-fullscreen-page {
+html:not([data-theme="dark"]) .project-fullscreen-page {
   background: #fbf8fc;
   color: #2b1230;
 }
 
-html:not(.dark) .project-fullpage__header {
+html:not([data-theme="dark"]) .project-fullpage__header {
   background: rgba(255, 255, 255, 0.94);
   border-bottom-color: rgba(43, 18, 48, 0.08);
   box-shadow: 0 8px 24px rgba(43, 18, 48, 0.06);
 }
 
-html:not(.dark) .project-fullpage__back-btn {
+html:not([data-theme="dark"]) .project-fullpage__back-btn {
   background: rgba(43, 18, 48, 0.05);
   border-color: rgba(43, 18, 48, 0.14);
   color: #2b1230;
 }
 
-html:not(.dark) .project-fullpage__header-name {
+html:not([data-theme="dark"]) .project-fullpage__header-name {
   color: #2b1230;
 }
 
-html:not(.dark) .fullpage-action-btn {
+html:not([data-theme="dark"]) .fullpage-action-btn {
   background: rgba(43, 18, 48, 0.05);
   border-color: rgba(43, 18, 48, 0.12);
   color: #2b1230;
 }
 
-html:not(.dark) .project-fullpage__close-btn {
+html:not([data-theme="dark"]) .project-fullpage__close-btn {
   background: rgba(43, 18, 48, 0.05);
   border-color: rgba(43, 18, 48, 0.12);
   color: #2b1230;
 }
 
-html:not(.dark) .project-fullpage__hero {
-  background: linear-gradient(145deg, #ffffff, #f7f1f9);
+html:not([data-theme="dark"]) .project-fullpage__hero {
+  background: #ffffff;
   border-color: rgba(43, 18, 48, 0.08);
   box-shadow: 0 20px 50px rgba(43, 18, 48, 0.08);
 }
 
-html:not(.dark) .project-fullpage__title {
+html:not([data-theme="dark"]) .project-fullpage__title {
   color: #2b1230;
 }
 
-html:not(.dark) .project-fullpage__desc {
+html:not([data-theme="dark"]) .project-fullpage__desc {
   color: #5d4860;
 }
 
-html:not(.dark) .fullpage-stack-pill {
+html:not([data-theme="dark"]) .fullpage-stack-pill {
   background: rgba(43, 18, 48, 0.05);
   color: #2b1230;
   border-color: rgba(43, 18, 48, 0.1);
 }
 
-html:not(.dark) .project-fullpage__card {
+html:not([data-theme="dark"]) .project-fullpage__card {
   background: #ffffff;
   border-color: rgba(43, 18, 48, 0.08);
   box-shadow: 0 12px 30px rgba(43, 18, 48, 0.05);
 }
 
-html:not(.dark) .project-fullpage__card h3 {
+html:not([data-theme="dark"]) .project-fullpage__card h3 {
   color: #2b1230;
 }
 
-html:not(.dark) .project-fullpage__stack-list li {
+html:not([data-theme="dark"]) .project-fullpage__stack-list li {
   background: #f8f4f9;
   color: #3b2040;
 }
 
-html:not(.dark) .project-fullpage__step {
+html:not([data-theme="dark"]) .project-fullpage__step {
   background: #ffffff;
   border-color: rgba(43, 18, 48, 0.08);
   box-shadow: 0 10px 28px rgba(43, 18, 48, 0.04);
 }
 
-html:not(.dark) .project-fullpage__step .step-content h2 {
+html:not([data-theme="dark"]) .project-fullpage__step .step-content h2 {
   color: #2b1230;
 }
 
-html:not(.dark) .project-fullpage__step .step-content p {
+html:not([data-theme="dark"]) .project-fullpage__step .step-content p {
   color: #554058;
 }
 
-html:not(.dark) .project-fullpage__resources {
+html:not([data-theme="dark"]) .project-fullpage__resources {
   background: #ffffff;
   border-color: rgba(43, 18, 48, 0.08);
 }
 
-html:not(.dark) .project-fullpage__resources h3 {
+html:not([data-theme="dark"]) .project-fullpage__resources h3 {
   color: #2b1230;
 }
 

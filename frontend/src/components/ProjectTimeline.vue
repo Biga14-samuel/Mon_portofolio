@@ -305,17 +305,17 @@
           <button
             class="soc-detail-btn"
             type="button"
-            @click.stop="$emit('open-lightbox', ['/soc/soc-architecture.jpg'], 0, 'Architecture Réseau Lab 5 VMs')"
+            @click.stop="$emit('open-lightbox', ['/soc/soc-architecture.webp'], 0, 'Architecture Réseau Lab 5 VMs')"
           >
             <ExternalLink :size="14" />
             Agrandir le diagramme
           </button>
         </div>
         <img
-          src="/soc/soc-architecture.jpg"
+          src="/soc/soc-architecture.webp"
           alt="Diagramme VirtualBox NAT 5 VMs"
           class="soc-topo-diagram-img"
-          @click.stop="$emit('open-lightbox', ['/soc/soc-architecture.jpg'], 0, 'Architecture Réseau Lab 5 VMs')"
+          @click.stop="$emit('open-lightbox', ['/soc/soc-architecture.webp'], 0, 'Architecture Réseau Lab 5 VMs')"
         />
       </div>
 
@@ -523,7 +523,7 @@ const phases = [
     tool: 'PANESS IT',
     icon: Info,
     severity: 'info',
-    image: '/soc/soc-architecture.jpg',
+    image: '/soc/soc-architecture.webp',
     imageAlt: 'Architecture VirtualBox NAT — 5 VMs SOC-Network PANESS IT',
     snippetLabel: 'objectif du mémoire',
     body: 'Architecture complète d\'un centre d\'opérations de sécurité (SOC) fondé exclusivement sur des outils open‑source, conçue, déployée et validée en environnement virtualisé pour l\'entreprise PANESS IT (PME informatique de Yaoundé). Mémoire de fin d\'études pour l\'obtention de la Licence en Génie Informatique (Option Réseaux et Sécurité) — Université Adventiste Cosendai / IHTM.',
@@ -556,7 +556,7 @@ Hyperviseur: Oracle VirtualBox 7.0`,
     tool: 'Wazuh v4.14.5',
     icon: Server,
     severity: 'info',
-    image: '/soc/wazuh-dashboard.jpg',
+    image: '/soc/wazuh-dashboard.webp',
     imageAlt: 'Wazuh SIEM Dashboard — alertes de sécurité en temps réel',
     snippetLabel: '/var/ossec/etc/ossec.conf',
     body: 'Déploiement du serveur Wazuh (SIEM central) via l\'OVA officielle sur Amazon Linux 2023. Configuration du Manager avec OpenSearch intégré, du Wazuh Dashboard (:443) et paramétrage des seuils d\'alertes. Point d\'entrée unique pour la corrélation de tous les événements de sécurité.',
@@ -725,7 +725,7 @@ wireshark:yellow`,
   {
     id: 'yara-fim',
     title: 'Phase 5 — YARA Active Response (Anti-Malware)',
-    image: '/soc/yara-terminal.jpg',
+    image: '/soc/yara-terminal.webp',
     imageAlt: 'Terminal YARA — détection et suppression automatique malware (EICAR)',
     tool: 'YARA v4.5.1 + Valhalla',
     icon: Bug,
@@ -910,7 +910,7 @@ def send_telegram(message: str):
     tool: 'Shuffle SOAR :3001',
     icon: Zap,
     severity: 'medium',
-    image: '/soc/shuffle-soar.jpg',
+    image: '/soc/shuffle-soar.webp',
     imageAlt: 'Shuffle SOAR — workflow automatisé 5 étapes (Wazuh→VirusTotal→DeepSeek→IRIS→Telegram)',
     snippetLabel: 'Shuffle Workflow — Automated Playbook',
     body: 'Déploiement de Shuffle SOAR pour orchestrer les flux de réponse automatisée. Les workflows Shuffle reçoivent les alertes Wazuh via webhook, interrogent VirusTotal pour la réputation des IOCs, appellent l\'API DeepSeek pour l\'enrichissement, créent le ticket IRIS et notifient Telegram — le tout de façon entièrement automatisée sans intervention humaine.',
@@ -919,7 +919,7 @@ def send_telegram(message: str):
 [STEP 2] VirusTotal API check: clean (0/70)
 [STEP 3] DeepSeek enrichment: "Fichier EICAR..."
 [STEP 4] IRIS Case creation: Case #3 — Open
-[STEP 5] Telegram notification: sent ✓
+[STEP 5] Telegram notification: sent [OK]
 [WORKFLOW] Completed in 4.2s — Status: SUCCESS`,
     playbook: `# Workflow Shuffle SOAR — Pipeline automatisé
 # (Structure JSON simplifiée du workflow)
@@ -970,7 +970,7 @@ const scenarios = [
     detection: 'FIM Wazuh intercepte l\'écriture et appelle yara.py (Règles Valhalla). Signature identifiée → Règle 108001 (Niveau 15 - Critique).',
     response: 'Active Response remove-threat.sh supprime immédiatement le fichier malveillant (< 0.8s).',
     status: 'Auto-Remediated (< 1s)',
-    image: '/soc/yara-terminal.jpg',
+    image: '/soc/yara-terminal.webp',
     imageAlt: 'Preuve d\'exécution YARA Active Response',
     snippetLabel: 'Active Response Log — /var/ossec/logs/active-responses.log',
     snippet: `[ALERT] Wazuh Rule 108001 (Level 15) fired:
@@ -1009,7 +1009,7 @@ echo 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' > /
     detection: 'Suricata NIDS capture le scan SYN (Signature 2001219) sur eth2. Wazuh agrège les alertes eve.json et les échecs auth.log (Règle 86601).',
     response: 'Levée d\'alerte Niveau 10 au SIEM, corrélation multi-sources et blocage de l\'IP attaquante.',
     status: 'Detected & Blocked',
-    image: '/soc/wazuh-dashboard.jpg',
+    image: '/soc/wazuh-dashboard.webp',
     imageAlt: 'Dashboard Wazuh - Détection de l\'attaque SSH',
     snippetLabel: 'Suricata eve.json + Wazuh Correlation',
     snippet: `{"timestamp":"2026-06-29T14:32:10","event_type":"alert","src_ip":"192.168.100.50","dest_ip":"192.168.100.30","alert":{"signature":"ET SCAN Potential SSH Scan OUTBOUND","signature_id":2001219}}
@@ -1042,7 +1042,7 @@ alert tcp any any -> $HOME_NET 22 (msg:"ET SCAN Potential SSH Scan"; flags:S; th
     detection: 'Auditd capture le syscall execve() avec comm="nc". Wazuh consulte la liste CDB etc/lists/suspicious-programs et déclenche la Règle 100210 (Niveau 12).',
     response: 'Alerte critique immédiate avec extraction de l\'UID utilisateur, du PID et de la ligne de commande complète.',
     status: 'Interception Réussie',
-    image: '/soc/soc-architecture.jpg',
+    image: '/soc/soc-architecture.webp',
     imageAlt: 'Architecture d\'interception Auditd & Wazuh',
     snippetLabel: 'Auditd Syscall Interception Log',
     snippet: `type=SYSCALL msg=audit(1719668573.821:492): arch=c000003e syscall=59 success=yes exit=0 a0=55a3 comm="nc" exe="/usr/bin/nc.traditional"
@@ -1079,7 +1079,7 @@ socat:red`,
     detection: 'Shuffle reçoit le JSON de l\'alerte, extrait l\'IP et le hash du malware.',
     response: 'Vérification VirusTotal + Analyse contextuelle par l\'IA DeepSeek + Création du ticket dans DFIR-IRIS (:8443) + Notification Push Telegram (< 4.2s).',
     status: 'Automated Pipeline (4.2s)',
-    image: '/soc/shuffle-soar.jpg',
+    image: '/soc/shuffle-soar.webp',
     imageAlt: 'Workflow SOAR Shuffle 5 étapes',
     snippetLabel: 'Shuffle SOAR Execution Pipeline Log',
     snippet: `[SHUFFLE] Webhook received — Wazuh Alert Level 15
@@ -1088,7 +1088,7 @@ socat:red`,
 [STEP 3] DeepSeek LLM Analysis -> "Menace identifiée : Fichier de test EICAR neutralisé..."
 [STEP 4] DFIR-IRIS -> Case #3 created (Severity: Critical, Status: Open)
 [STEP 5] Telegram Push -> Message delivered to SOC Bot1
-[STATUS] Workflow completed in 4.18 seconds ✓`,
+[STATUS] Workflow completed in 4.18 seconds [OK]`,
     playbook: `# Payload Webhook envoyé par Wazuh (ossec.conf)
 <integration>
   <name>shuffle</name>
@@ -1285,8 +1285,8 @@ onBeforeUnmount(() => {
 .soc-timeline-wrapper {
   width: 100%;
   padding: 24px 16px 64px;
-  color: #fdf8ff;
-  font-family: 'Ubuntu', 'Ubuntu Sans', system-ui, sans-serif;
+  color: var(--text, #f8fafc);
+  font-family: 'Ubuntu Sans', Ubuntu, system-ui, sans-serif;
   background: transparent;
 }
 
@@ -1322,24 +1322,24 @@ onBeforeUnmount(() => {
   font-weight: 900;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  color: #ffffff;
+  color: var(--text, #ffffff);
 }
 
 .soc-hero-title--accent {
-  color: #ff6b35;
-  text-shadow: 0 0 24px rgba(233, 84, 32, 0.35);
+  color: var(--ubuntu-orange, #ff6b35);
+  text-shadow: 0 0 24px rgba(233, 84, 32, 0.22);
 }
 
 .soc-hero-desc {
   margin: 0 auto 24px;
   max-width: 720px;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--muted, rgba(255, 255, 255, 0.82));
   font-size: 15.5px;
   line-height: 1.7;
 }
 
 .soc-hero-desc strong {
-  color: #ffffff;
+  color: var(--text, #ffffff);
   font-weight: 700;
 }
 
@@ -1432,7 +1432,7 @@ onBeforeUnmount(() => {
   grid-template-columns: 1fr 72px 1fr;
   gap: 0;
   align-items: start;
-  margin-bottom: 60px;
+  margin-bottom: 42px;
   opacity: 1;
 }
 
@@ -1498,7 +1498,7 @@ onBeforeUnmount(() => {
   place-items: center;
   cursor: pointer;
   border: 2.5px solid;
-  background: #190f23;
+  background: #0f172a;
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
   flex-shrink: 0;
   box-shadow: 0 0 16px rgba(0, 0, 0, 0.6);
@@ -1552,19 +1552,17 @@ onBeforeUnmount(() => {
    CARTE DE PHASE (glassmorphism sombre haute lisibilité)
 ══════════════════════════════════════════════ */
 .glass-card {
-  background: rgba(26, 16, 35, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(233, 84, 32, 0.25);
+  background: var(--surface-card, rgba(17, 24, 39, 0.94));
+  border: 1px solid var(--outline, rgba(255, 255, 255, 0.1));
   border-radius: 20px;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow, 0 12px 36px rgba(0, 0, 0, 0.35));
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .glass-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6), 0 0 20px rgba(233, 84, 32, 0.15);
-  border-color: rgba(233, 84, 32, 0.5);
+  box-shadow: var(--shadow-lift, 0 18px 48px rgba(0, 0, 0, 0.5));
+  border-color: rgba(233, 84, 32, 0.45);
 }
 
 .soc-phase-card {
@@ -1611,7 +1609,7 @@ onBeforeUnmount(() => {
   margin: 0 0 12px;
   font-size: 18px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text, #ffffff);
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
@@ -1766,12 +1764,11 @@ onBeforeUnmount(() => {
   gap: 0;
   max-width: 980px;
   margin: 56px auto 36px;
-  background: rgba(24, 14, 32, 0.96);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(233, 84, 32, 0.3);
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 22px;
   overflow: hidden;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
 }
 
 .soc-kpi {
@@ -1843,7 +1840,7 @@ onBeforeUnmount(() => {
   max-height: 90vh;
   overflow-y: auto;
   padding: 32px;
-  background: #170d1e;
+  background: #111827;
   border: 1px solid rgba(233, 84, 32, 0.35);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
   border-radius: 22px;
@@ -1993,7 +1990,7 @@ onBeforeUnmount(() => {
 
 .soc-tab-btn--active {
   color: #ffffff !important;
-  background: linear-gradient(135deg, rgba(233, 84, 32, 0.9) 0%, rgba(168, 85, 247, 0.85) 100%) !important;
+  background: #e95420 !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
   box-shadow: 0 6px 20px rgba(233, 84, 32, 0.4);
 }

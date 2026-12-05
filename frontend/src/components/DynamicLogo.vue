@@ -9,11 +9,11 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 
-const shapeTypes = ['circle', 'square', 'rectangle', 'diamond', 'line', 'dot'];
-const colorTypes = ['blue', 'red', 'yellow', 'green', 'black', 'grey'];
+const shapeTypes = ['circle', 'square', 'diamond', 'dot'];
+const colorTypes = ['orange', 'orange-light', 'aubergine', 'snow'];
 
-const shapes = ref(['circle', 'square', 'rectangle']);
-const colors = ref(['blue', 'red', 'yellow']);
+const shapes = ref(['diamond', 'circle', 'dot']);
+const colors = ref(['orange', 'orange-light', 'snow']);
 
 let intervalId;
 
@@ -33,14 +33,7 @@ const scramble = () => {
 };
 
 onMounted(() => {
-  if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return;
-  }
-  intervalId = setInterval(() => {
-    if (typeof document !== 'undefined' && !document.hidden) {
-      scramble();
-    }
-  }, 4500);
+  // Morphing uniquement sur interaction utilisateur (survol/clic) pour préserver la sobriété visuelle
 });
 
 onUnmounted(() => {
@@ -110,17 +103,14 @@ onUnmounted(() => {
   transform: rotate(0deg);
 }
 
-/* Colors (Bauhaus Palette) */
-.blue { background-color: #0055A4; }
-.red { background-color: #EF3340; }
-.yellow { background-color: #FFD100; }
-.green { background-color: #00965E; }
-.black { background-color: #222222; }
-.grey { background-color: #A0A0A0; }
+/* Colors (Ubuntu / Cyber-Executive Palette) */
+.orange { background-color: #e95420; }
+.orange-light { background-color: #ff7844; }
+.aubergine { background-color: #a78bfa; }
+.snow { background-color: #f8fafc; }
 
-/* Blending effect */
 .dynamic-logo:hover .shape {
-  mix-blend-mode: multiply;
-  opacity: 0.9;
+  opacity: 0.92;
+  transform: scale(1.06);
 }
 </style>

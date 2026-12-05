@@ -29,11 +29,10 @@ const PALETTE_LIGHT = [
 ];
 
 const PALETTE_DARK = [
-  { color: '#FF7844', weight: 30 }, // Orange vif
-  { color: '#F7A16E', weight: 15 }, // Orange clair
-  { color: '#38BDF8', weight: 25 }, // Cyber cyan
-  { color: '#A855F7', weight: 20 }, // Violet néon
-  { color: '#94A3B8', weight: 10 }, // Slate lumineux
+  { color: '#FF7844', weight: 32 }, // Orange vif
+  { color: '#F7A16E', weight: 18 }, // Orange clair
+  { color: '#64748B', weight: 28 }, // Slate sobre
+  { color: '#94A3B8', weight: 22 }, // Slate lumineux
 ];
 
 function buildWeightedList(entries) {

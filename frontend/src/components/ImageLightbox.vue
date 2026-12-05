@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 10%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(196, 138, 188, 0.08) 0%, transparent 70%);
+  background: rgba(233, 84, 32, 0.06);
   pointer-events: none;
   filter: blur(40px);
 }

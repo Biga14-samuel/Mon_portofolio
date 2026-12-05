@@ -21,13 +21,10 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 
-const show = ref(true);
+const show = ref(false);
 
 onMounted(() => {
-  setTimeout(() => {
-    show.value = false;
-    window.dispatchEvent(new Event('preloader-done'));
-  }, 2400);
+  window.dispatchEvent(new Event('preloader-done'));
 });
 </script>
 
@@ -107,7 +104,7 @@ onMounted(() => {
   transform: translateX(-50%);
   width: 1px;
   height: 75%;
-  background: linear-gradient(to bottom, #aea79f66, #aea79f22);
+  background: rgba(174, 167, 159, 0.35);
 }
 
 /* La boule */

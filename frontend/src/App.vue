@@ -12,7 +12,6 @@
       }" 
     />
     <Preloader />
-    <div class="cursor-orb" :style="cursorStyle" aria-hidden="true"></div>
     <div class="topbar-wrapper">
       <header class="topbar">
         <a href="#accueil" class="brand" @click="playClick" @mouseenter="playHover">
@@ -36,9 +35,8 @@
             <Sun v-if="isDark" :size="15" />
             <Moon v-else :size="15" />
           </button>
-          <!-- Lang toggle — visible admin seulement -->
+          <!-- Lang toggle — visible à tous les visiteurs -->
           <button
-            v-if="authState.token"
             class="nav-button nav-button--lang"
             @click.stop="toggleLocale(); playClick()"
             @mouseenter="playHover"
@@ -55,12 +53,8 @@
           <a href="#parcours" @click="playClick" @mouseenter="playHover">{{ t('nav.journey') }}</a>
           <a href="#competences" @click="playClick" @mouseenter="playHover">{{ t('nav.stack') }}</a>
           <a href="#realisations" @click="playClick" @mouseenter="playHover">{{ t('nav.projects') }}</a>
-          <a href="#blog" @click="playClick" @mouseenter="playHover">{{ t('nav.blog') }}</a>
-          <a href="#temoignages" @click="playClick" @mouseenter="playHover">{{ t('nav.testimonials') }}</a>
-          <a href="#veille" @click="playClick" @mouseenter="playHover">{{ t('nav.watch') }}</a>
           <a href="#contact" @click="playClick" @mouseenter="playHover">{{ t('nav.contact') }}</a>
-          <button v-if="!authState.token" class="nav-button" type="button" @click.stop="showLogin = true; menuOpen = false; playClick()" @mouseenter="playHover">{{ t('nav.admin') }}</button>
-          <button v-else class="nav-button" type="button" @click.stop="logout(); menuOpen = false; playClick()" @mouseenter="playHover">{{ t('nav.logout') }}</button>
+          <button v-if="authState.token" class="nav-button" type="button" @click.stop="logout(); menuOpen = false; playClick()" @mouseenter="playHover">{{ t('nav.logout') }}</button>
         </nav>
       </header>
     </div>
@@ -73,25 +67,7 @@
             <strong>{{ t('hero.available') }}</strong>
             <span>{{ t('hero.availableDesc') }}</span>
           </div>
-          <h1 class="wave-name" aria-label="SAMNICK BIGA RAOUL AUBIN">
-            <span
-              v-for="(word, wIdx) in nameWords"
-              :key="wIdx"
-              class="wave-word"
-            >
-              <span
-                v-for="(char, cIdx) in word.split('')"
-                :key="cIdx"
-                class="wave-char"
-                :style="charStyles[getGlobalCharIndex(wIdx, cIdx)]"
-                @mousemove="handleCharMouseMove($event, getGlobalCharIndex(wIdx, cIdx))"
-                @mouseleave="handleCharMouseLeave(getGlobalCharIndex(wIdx, cIdx))"
-              >
-                {{ char }}
-              </span>
-              <span v-if="wIdx < nameWords.length - 1" class="wave-space">&nbsp;</span>
-            </span>
-          </h1>
+          <h1 class="hero-name">SAMNICK BIGA RAOUL AUBIN</h1>
           <h2 class="terminal-typewriter" aria-label="Administrateur réseau & sécurité, IT Consultant, SOC Analyst Junior">
             <span class="terminal-typewriter__text">{{ currentTypedText }}</span>
             <span class="terminal-typewriter__cursor" aria-hidden="true">_</span>
@@ -103,6 +79,10 @@
             <li>{{ t('hero.work') }}</li>
           </ul>
           <div class="hero-actions">
+            <a class="button primary" href="#realisations" @click="playClick" @mouseenter="playHover">
+              <span>{{ t('hero.cta_projects') }}</span>
+              <ArrowDownRight :size="16" aria-hidden="true" />
+            </a>
             <a class="button button-pill tertiary" href="/CV_Samnick_Biga_Raoul_Aubin.pdf" download="CV_Samnick_Biga_Raoul_Aubin.pdf" @click="playClick" @mouseenter="playHover">
               {{ t('hero.cta_cv') }}
               <span class="icon-circle"><FileDown :size="16" /></span>
@@ -135,20 +115,43 @@
       <section class="logo-wall-section reveal-on-scroll">
         <p class="logo-wall-title">{{ t('trust') }}</p>
         <div class="logo-wall-grid">
-          <img src="/Logos/paness.webp" alt="PANESS IT" title="PANESS IT" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
-          <img src="/Logos/ihtm.webp" alt="IHTM" title="IHTM" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
-          <img src="/Logos/minat.webp" alt="MINAT" title="MINAT" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
-          <img src="/Logos/minsep.webp" alt="MINSEP" title="MINSEP" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
-          <img src="/Logos/hgy.webp" alt="Hôpital Général de Yaoundé" title="Hôpital Général de Yaoundé" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
-          <img src="/Logos/hcy.webp" alt="Hôpital Central de Yaoundé" title="Hôpital Central de Yaoundé" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
-          <img src="/Logos/cury.webp" alt="CURY" title="CURY" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
-          <img src="/Logos/vision-finance.png" class="logo-square-bg" alt="Vision Finance S.A" title="Vision Finance S.A" width="50" height="50" loading="lazy" decoding="async" @error="handleImgError" />
+          <figure class="logo-wall-item">
+            <img src="/Logos/paness.webp" alt="PANESS IT" title="PANESS IT" width="52" height="52" loading="lazy" decoding="async" @error="handleImgError" />
+            <figcaption>PANESS IT</figcaption>
+          </figure>
+          <figure class="logo-wall-item">
+            <img src="/Logos/ihtm.webp" alt="IHTM" title="IHTM" width="52" height="52" loading="lazy" decoding="async" @error="handleImgError" />
+            <figcaption>IHTM</figcaption>
+          </figure>
+          <figure class="logo-wall-item">
+            <img src="/Logos/minat.webp" alt="MINAT" title="MINAT" width="52" height="52" loading="lazy" decoding="async" @error="handleImgError" />
+            <figcaption>MINAT</figcaption>
+          </figure>
+          <figure class="logo-wall-item">
+            <img src="/Logos/minsep.webp" alt="MINSEP" title="MINSEP" width="52" height="52" loading="lazy" decoding="async" @error="handleImgError" />
+            <figcaption>MINSEP</figcaption>
+          </figure>
+          <figure class="logo-wall-item">
+            <img src="/Logos/hgy.webp" alt="Hôpital Général de Yaoundé" title="Hôpital Général de Yaoundé" width="52" height="52" loading="lazy" decoding="async" @error="handleImgError" />
+            <figcaption>Hôpital Général</figcaption>
+          </figure>
+          <figure class="logo-wall-item">
+            <img src="/Logos/hcy.webp" alt="Hôpital Central de Yaoundé" title="Hôpital Central de Yaoundé" width="52" height="52" loading="lazy" decoding="async" @error="handleImgError" />
+            <figcaption>Hôpital Central</figcaption>
+          </figure>
+          <figure class="logo-wall-item">
+            <img src="/Logos/cury.webp" alt="CURY" title="CURY" width="52" height="52" loading="lazy" decoding="async" @error="handleImgError" />
+            <figcaption>CURY</figcaption>
+          </figure>
+          <figure class="logo-wall-item">
+            <img src="/Logos/vision-finance.png" class="logo-square-bg" alt="Vision Finance S.A" title="Vision Finance S.A" width="52" height="52" loading="lazy" decoding="async" @error="handleImgError" />
+            <figcaption>Vision Finance S.A</figcaption>
+          </figure>
         </div>
       </section>
 
-      <section class="about-section reveal-on-scroll" id="apropos" aria-labelledby="about-title" style="position: relative; overflow: hidden;">
-        <div class="giant-watermark" aria-hidden="true" role="presentation" :data-text="t('about.watermark')"></div>
-        <div class="section-heading" style="position: relative; z-index: 1;">
+      <section class="about-section reveal-on-scroll" id="apropos" aria-labelledby="about-title">
+        <div class="section-heading">
           <h2 id="about-title">{{ t('about.title') }}</h2>
         </div>
         <div class="about-lead" style="position: relative; z-index: 1;">
@@ -198,7 +201,7 @@
             </div>
           </article>
           <!-- Projet chargé -->
-          <article v-else-if="featuredProject" class="featured-project-card">
+          <article v-else-if="featuredProject" class="featured-project-card featured-project-card--split">
             <div class="featured-project-card__content">
               <div class="featured-badge-row">
                 <PillBadge :tone="tagTone(featuredProject.category)">{{ featuredProject.category }}</PillBadge>
@@ -232,6 +235,9 @@
                   <span>{{ t('featured.explore') }}</span>
                 </button>
               </div>
+            </div>
+            <div class="featured-project-card__visual">
+              <SocTopology3D />
             </div>
           </article>
           <!-- État vide -->
@@ -1017,9 +1023,10 @@
 
 <script setup>
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, onUnmounted, onErrorCaptured } from 'vue';
-import { LockKeyhole, Plus, ArrowLeft, ArrowUp, ArrowRight, ArrowDown, CheckCircle, FileDown, FileText, ExternalLink, Github, Linkedin, Mail, X, SearchX, ShieldCheck, Terminal, Share2, Moon, Sun, Sparkles, FolderTree, Layers } from 'lucide-vue-next';
+import { LockKeyhole, Plus, ArrowLeft, ArrowUp, ArrowRight, ArrowDown, ArrowDownRight, CheckCircle, FileDown, FileText, ExternalLink, Github, Linkedin, Mail, X, SearchX, ShieldCheck, Terminal, Share2, Moon, Sun, Sparkles, FolderTree, Layers } from 'lucide-vue-next';
 import { useTheme } from './composables/useTheme.js';
 import { useI18n } from './i18n/index.js';
+import SocTopology3D from './components/SocTopology3D.vue';
 import { useBgAnimation } from './composables/useBgAnimation.js';
 import { Toaster, toast } from 'vue-sonner';
 import ContentSection from './components/ContentSection.vue';

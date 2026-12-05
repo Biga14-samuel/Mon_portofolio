@@ -730,7 +730,7 @@ function buildWorkflowTree() {
   width: 100%;
   padding: 24px 32px;
   border-radius: 24px;
-  background: linear-gradient(135deg, rgba(233, 84, 32, 0.22), rgba(119, 33, 111, 0.25));
+  background: rgba(17, 24, 39, 0.92);
   border: 2px solid rgba(233, 84, 32, 0.45);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 24px rgba(233, 84, 32, 0.25);
   cursor: pointer;
@@ -789,7 +789,7 @@ function buildWorkflowTree() {
 .tree-trunk-line {
   width: 3px;
   height: 48px;
-  background: linear-gradient(180deg, #e95420, rgba(233, 84, 32, 0.3));
+  background: #e95420;
   box-shadow: 0 0 8px rgba(233, 84, 32, 0.6);
 }
 
@@ -1189,92 +1189,92 @@ function buildWorkflowTree() {
 }
 
 /* ── Mode Clair ── */
-html:not(.dark) .tree-toolbar {
+html:not([data-theme="dark"]) .tree-toolbar {
   background: #ffffff;
   border-color: rgba(43, 18, 48, 0.08);
   box-shadow: 0 10px 24px rgba(43, 18, 48, 0.06);
 }
 
-html:not(.dark) .tree-view-tabs {
+html:not([data-theme="dark"]) .tree-view-tabs {
   background: #f4edf5;
 }
 
-html:not(.dark) .tree-view-tab {
+html:not([data-theme="dark"]) .tree-view-tab {
   color: #5d4860;
 }
 
-html:not(.dark) .tree-view-tab.active {
+html:not([data-theme="dark"]) .tree-view-tab.active {
   background: #ffffff;
   color: #2b1230;
 }
 
-html:not(.dark) .tree-search {
+html:not([data-theme="dark"]) .tree-search {
   background: #f8f4f9;
   border-color: rgba(43, 18, 48, 0.1);
 }
 
-html:not(.dark) .tree-search input {
+html:not([data-theme="dark"]) .tree-search input {
   color: #2b1230;
 }
 
-html:not(.dark) .tree-tool-btn {
+html:not([data-theme="dark"]) .tree-tool-btn {
   background: #ffffff;
   border-color: rgba(43, 18, 48, 0.12);
   color: #2b1230;
 }
 
-html:not(.dark) .tree-node--root {
-  background: linear-gradient(135deg, #fff2eb, #fbeaf4);
+html:not([data-theme="dark"]) .tree-node--root {
+  background: #fff4ef;
   border-color: #e95420;
   box-shadow: 0 16px 40px rgba(43, 18, 48, 0.08);
 }
 
-html:not(.dark) .node-root-title {
+html:not([data-theme="dark"]) .node-root-title {
   color: #2b1230;
 }
 
-html:not(.dark) .node-root-subtitle {
+html:not([data-theme="dark"]) .node-root-subtitle {
   color: #5d4860;
 }
 
-html:not(.dark) .tree-node--branch {
+html:not([data-theme="dark"]) .tree-node--branch {
   background: #ffffff;
   border-color: rgba(43, 18, 48, 0.1);
   box-shadow: 0 8px 20px rgba(43, 18, 48, 0.05);
 }
 
-html:not(.dark) .node-branch-title {
+html:not([data-theme="dark"]) .node-branch-title {
   color: #2b1230;
 }
 
-html:not(.dark) .node-summary {
+html:not([data-theme="dark"]) .node-summary {
   color: #5d4860;
 }
 
-html:not(.dark) .tree-node--leaf {
+html:not([data-theme="dark"]) .tree-node--leaf {
   background: #ffffff;
   border-color: rgba(43, 18, 48, 0.08);
 }
 
-html:not(.dark) .leaf-title {
+html:not([data-theme="dark"]) .leaf-title {
   color: #2b1230;
 }
 
-html:not(.dark) .leaf-detail {
+html:not([data-theme="dark"]) .leaf-detail {
   color: #6a536e;
 }
 
-html:not(.dark) .tree-inspector-panel {
+html:not([data-theme="dark"]) .tree-inspector-panel {
   background: #ffffff;
   border-color: rgba(43, 18, 48, 0.12);
   box-shadow: 0 16px 40px rgba(43, 18, 48, 0.1);
 }
 
-html:not(.dark) .inspector-title {
+html:not([data-theme="dark"]) .inspector-title {
   color: #2b1230;
 }
 
-html:not(.dark) .inspector-desc {
+html:not([data-theme="dark"]) .inspector-desc {
   color: #5d4860;
 }
 

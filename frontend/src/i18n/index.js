@@ -1,48 +1,44 @@
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import fr from './fr.js';
 import en from './en.js';
 
 const STORAGE_KEY = 'portfolio-locale';
 
 function getInitialLocale() {
-  // Le français est la langue officielle par défaut du portfolio
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    // Si l'utilisateur avait 'en' stocké lors d'anciens tests, on réinitialise à 'fr'
-    if (stored === 'en') {
-      localStorage.setItem(STORAGE_KEY, 'fr');
+    if (stored === 'en' || stored === 'fr') {
+      return stored;
     }
-  } catch {}
+  } catch (err) {
+    console.warn('i18n storage read:', err);
+  }
   return 'fr';
 }
 
 const locale = ref(getInitialLocale());
 const messages = { fr, en };
 
+function resolveKey(dict, parts) {
+  let current = dict;
+  for (const part of parts) {
+    if (!current || typeof current !== 'object' || !(part in current)) {
+      return undefined;
+    }
+    current = current[part];
+  }
+  return current;
+}
+
 /**
  * Resolve a dotted key like 'nav.about' from the active locale messages.
  * Supports {name} placeholder interpolation.
  */
 function t(key, vars = {}) {
-  const dict = messages[locale.value] || messages.fr;
   const parts = key.split('.');
-  let value = dict;
-  for (const part of parts) {
-    if (value && typeof value === 'object' && part in value) {
-      value = value[part];
-    } else {
-      // Fallback to French
-      const fallback = messages.fr;
-      let fb = fallback;
-      for (const p of parts) {
-        fb = fb && typeof fb === 'object' ? fb[p] : undefined;
-      }
-      value = fb ?? key;
-      break;
-    }
-  }
+  const dict = messages[locale.value] || messages.fr;
+  const value = resolveKey(dict, parts) ?? resolveKey(messages.fr, parts);
   if (typeof value !== 'string') return key;
-  // Interpolate {var} placeholders
   return value.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? `{${k}}`);
 }
 
@@ -50,8 +46,9 @@ function toggleLocale() {
   locale.value = locale.value === 'fr' ? 'en' : 'fr';
   try {
     localStorage.setItem(STORAGE_KEY, locale.value);
-  } catch {}
-  // Update <html lang> attribute for accessibility
+  } catch (err) {
+    console.warn('i18n storage write:', err);
+  }
   document.documentElement.setAttribute('lang', locale.value);
 }
 
