@@ -8,7 +8,9 @@ function getInitialTheme() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === DARK || stored === LIGHT) return stored;
-  } catch {}
+  } catch (err) {
+    console.warn('theme storage read:', err);
+  }
   // Respect system preference
   if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
     return DARK;
@@ -28,7 +30,9 @@ watchEffect(() => {
   }
   try {
     localStorage.setItem(STORAGE_KEY, isDark.value ? DARK : LIGHT);
-  } catch {}
+  } catch (err) {
+    console.warn('theme storage write:', err);
+  }
 });
 
 function toggleTheme() {

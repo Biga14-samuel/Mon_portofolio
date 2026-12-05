@@ -6,7 +6,9 @@ function getInitialState() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === 'false') return false;
-  } catch {}
+  } catch (err) {
+    console.warn('bgAnimation storage read:', err);
+  }
   return true; // activée par défaut
 }
 
@@ -15,7 +17,9 @@ const bgEnabled = ref(getInitialState());
 watchEffect(() => {
   try {
     localStorage.setItem(STORAGE_KEY, String(bgEnabled.value));
-  } catch {}
+  } catch (err) {
+    console.warn('bgAnimation storage write:', err);
+  }
 });
 
 function toggleBgAnimation() {

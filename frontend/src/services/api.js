@@ -15,64 +15,58 @@ function authHeaders(token) {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-async function request(path, options = {}) {
+function buildRequestHeaders(options) {
   const headers = new Headers(options.headers || {});
   if (!headers.has('Content-Type') && options.body && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
+  return headers;
+}
 
+async function parseError(response, data) {
+  const message = data?.detail || 'Une erreur est survenue.';
+  const text = Array.isArray(message)
+    ? message.map((entry) => entry.msg).join(' ')
+    : message;
+  const error = new Error(text);
+  error.status = response.status;
+  return error;
+}
+
+async function singleAttempt(path, options, headers, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const signal = options.signal || controller.signal;
+
+  try {
+    const response = await fetch(`${API_URL}${path}`, { ...options, headers, signal });
+    clearTimeout(timer);
+    const contentType = response.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await response.json() : null;
+    if (!response.ok) throw await parseError(response, data);
+    return data;
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
+  }
+}
+
+async function request(path, options = {}, attemptIndex = 0) {
+  const headers = buildRequestHeaders(options);
   const timeoutMs = options.timeout || 8000;
   const maxRetries = options.retries ?? 1;
 
-  const attempt = async () => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const signal = options.signal || controller.signal;
-
-    try {
-      const response = await fetch(`${API_URL}${path}`, {
-        ...options,
-        headers,
-        signal,
-      });
-      clearTimeout(timer);
-
-      let data = null;
-      const contentType = response.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        data = await response.json();
-      }
-
-      if (!response.ok) {
-        const message = data?.detail || 'Une erreur est survenue.';
-        const error = new Error(Array.isArray(message) ? message.map((entry) => entry.msg).join(' ') : message);
-        error.status = response.status;
-        throw error;
-      }
-
-      return data;
-    } catch (err) {
-      clearTimeout(timer);
-      throw err;
+  try {
+    return await singleAttempt(path, options, headers, timeoutMs);
+  } catch (err) {
+    const isNetworkError =
+      err.name === 'AbortError' || err.name === 'TypeError' || err.name === 'NetworkError';
+    if (isNetworkError && attemptIndex < maxRetries) {
+      await new Promise((r) => setTimeout(r, 800 * (attemptIndex + 1)));
+      return request(path, options, attemptIndex + 1);
     }
-  };
-
-  // Retry uniquement sur erreurs réseau (pas sur HTTP 4xx/5xx intentionnels)
-  let lastError;
-  for (let i = 0; i <= maxRetries; i++) {
-    try {
-      return await attempt();
-    } catch (err) {
-      lastError = err;
-      const isNetworkError = err.name === 'AbortError' || err.name === 'TypeError' || err.name === 'NetworkError';
-      if (isNetworkError && i < maxRetries) {
-        await new Promise((r) => setTimeout(r, 800 * (i + 1)));
-        continue;
-      }
-      throw err;
-    }
+    throw err;
   }
-  throw lastError;
 }
 
 export async function getItems(type = '') {

@@ -12,7 +12,26 @@ _CISA_URL = (
     "https://www.cisa.gov/sites/default/files/feeds/"
     "known_exploited_vulnerabilities.json"
 )
+_TRANSLATE_URL = "https://translate.googleapis.com/translate_a/single"
 _CACHE_TTL = 120  # seconds
+
+
+def _translate_to_french(text: str) -> str:
+    """Translate a short CVE description from English to French with fallback."""
+    if not text:
+        return ""
+    try:
+        resp = requests.get(
+            _TRANSLATE_URL,
+            params={"client": "gtx", "sl": "en", "tl": "fr", "dt": "t", "q": text},
+            timeout=3,
+        )
+        resp.raise_for_status()
+        segments = resp.json()[0]
+        translated = "".join(seg[0] for seg in segments if seg and seg[0])
+        return translated.strip() or text
+    except Exception:
+        return text
 
 
 def _parse_cisa_feed(data: dict, url: str, now: float) -> dict:
@@ -24,19 +43,22 @@ def _parse_cisa_feed(data: dict, url: str, now: float) -> dict:
         key=lambda v: (v.get("dateAdded") or "", v.get("cveID") or ""),
         reverse=True,
     )
-    items = [
-        {
-            "cveID": vuln.get("cveID", ""),
-            "vendorProject": vuln.get("vendorProject", ""),
-            "product": vuln.get("product", ""),
-            "vulnerabilityName": vuln.get("vulnerabilityName", ""),
-            "dateAdded": vuln.get("dateAdded", ""),
-            "shortDescription": vuln.get("shortDescription", ""),
-            "requiredAction": vuln.get("requiredAction", ""),
-            "dueDate": vuln.get("dueDate", ""),
-        }
-        for vuln in vulnerabilities[:12]
-    ]
+    items = []
+    for vuln in vulnerabilities[:12]:
+        desc = vuln.get("shortDescription", "")
+        items.append(
+            {
+                "cveID": vuln.get("cveID", ""),
+                "vendorProject": vuln.get("vendorProject", ""),
+                "product": vuln.get("product", ""),
+                "vulnerabilityName": vuln.get("vulnerabilityName", ""),
+                "dateAdded": vuln.get("dateAdded", ""),
+                "shortDescription": desc,
+                "shortDescriptionFr": _translate_to_french(desc),
+                "requiredAction": vuln.get("requiredAction", ""),
+                "dueDate": vuln.get("dueDate", ""),
+            }
+        )
     return {
         "catalogVersion": data.get("catalogVersion", ""),
         "dateReleased": data.get("dateReleased", ""),

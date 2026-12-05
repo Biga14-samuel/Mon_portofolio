@@ -411,7 +411,7 @@
               <span>{{ item.dateAdded }}</span>
             </div>
             <h3>{{ item.vendorProject }} {{ item.product }}</h3>
-            <p>{{ item.shortDescription }}</p>
+            <p>{{ locale === 'fr' && item.shortDescriptionFr ? item.shortDescriptionFr : item.shortDescription }}</p>
             <div class="veille-actions">
               <a :href="veilleSourceUrl" target="_blank" rel="noreferrer" class="button secondary" @click="playClick" @mouseenter="playHover">{{ t('watch.source') }}</a>
             </div>
@@ -1329,7 +1329,11 @@ watch(locale, () => {
 const clockLabel = ref('');
 const veilleItems = ref([]);
 const veilleSourceUrl = ref('https://www.cisa.gov/known-exploited-vulnerabilities-catalog');
-const veilleUpdatedAtLabel = ref('');
+const veilleUpdatedAt = ref(null);
+const veilleUpdatedAtLabel = computed(() => {
+  if (!veilleUpdatedAt.value) return '';
+  return new Date(veilleUpdatedAt.value * 1000).toLocaleString(locale.value === 'en' ? 'en-US' : 'fr-FR');
+});
 const loading = ref(false);
 const loadError = ref('');
 const editing = ref(null);
@@ -1424,7 +1428,7 @@ async function loadVeille() {
     veilleItems.value = data.items || [];
     veilleSourceUrl.value = data.sourceUrl || veilleSourceUrl.value;
     if (data.updatedAt) {
-      veilleUpdatedAtLabel.value = new Date(data.updatedAt * 1000).toLocaleString('fr-FR');
+      veilleUpdatedAt.value = data.updatedAt;
     }
   } catch (error) {
     console.warn('[Veille] API unavailable (offline cache active)');

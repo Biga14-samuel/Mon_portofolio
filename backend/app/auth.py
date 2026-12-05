@@ -5,7 +5,8 @@ from time import monotonic
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import bcrypt
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import InvalidTokenError
 
 from .config import Settings, get_settings
 
@@ -84,7 +85,7 @@ def get_current_admin(
     try:
         payload = jwt.decode(credentials.credentials, settings.jwt_secret, algorithms=["HS256"])
         username = payload.get("sub")
-    except JWTError as exc:
+    except InvalidTokenError as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token invalide ou expire.") from exc
 
     if not username or not secrets.compare_digest(username, settings.admin_username):

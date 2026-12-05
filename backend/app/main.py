@@ -44,7 +44,6 @@ except Exception as exc:
 
 from .schemas import (
     ContactRequest,
-    ItemContent,
     ItemCreate,
     ItemRead,
     ItemType,
