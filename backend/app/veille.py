@@ -1,6 +1,7 @@
 """CISA Known Exploited Vulnerabilities feed — cache & parsing logic."""
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import requests
@@ -14,22 +15,27 @@ _CISA_URL = (
 )
 _TRANSLATE_URL = "https://translate.googleapis.com/translate_a/single"
 _CACHE_TTL = 120  # seconds
+_FR_CACHE: dict[str, str] = {}
 
 
-def _translate_to_french(text: str) -> str:
+def _translate_to_french(cve_id: str, text: str) -> str:
     """Translate a short CVE description from English to French with fallback."""
     if not text:
         return ""
+    if cve_id and cve_id in _FR_CACHE:
+        return _FR_CACHE[cve_id]
     try:
         resp = requests.get(
             _TRANSLATE_URL,
             params={"client": "gtx", "sl": "en", "tl": "fr", "dt": "t", "q": text},
-            timeout=3,
+            timeout=2,
         )
         resp.raise_for_status()
         segments = resp.json()[0]
-        translated = "".join(seg[0] for seg in segments if seg and seg[0])
-        return translated.strip() or text
+        translated = "".join(seg[0] for seg in segments if seg and seg[0]).strip()
+        if translated and cve_id:
+            _FR_CACHE[cve_id] = translated
+        return translated or text
     except Exception:
         return text
 
@@ -43,22 +49,28 @@ def _parse_cisa_feed(data: dict, url: str, now: float) -> dict:
         key=lambda v: (v.get("dateAdded") or "", v.get("cveID") or ""),
         reverse=True,
     )
-    items = []
-    for vuln in vulnerabilities[:12]:
-        desc = vuln.get("shortDescription", "")
-        items.append(
-            {
-                "cveID": vuln.get("cveID", ""),
-                "vendorProject": vuln.get("vendorProject", ""),
-                "product": vuln.get("product", ""),
-                "vulnerabilityName": vuln.get("vulnerabilityName", ""),
-                "dateAdded": vuln.get("dateAdded", ""),
-                "shortDescription": desc,
-                "shortDescriptionFr": _translate_to_french(desc),
-                "requiredAction": vuln.get("requiredAction", ""),
-                "dueDate": vuln.get("dueDate", ""),
-            }
+    top_vulns = vulnerabilities[:12]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        fr_descs = list(
+            pool.map(
+                lambda v: _translate_to_french(v.get("cveID", ""), v.get("shortDescription", "")),
+                top_vulns,
+            )
         )
+    items = [
+        {
+            "cveID": vuln.get("cveID", ""),
+            "vendorProject": vuln.get("vendorProject", ""),
+            "product": vuln.get("product", ""),
+            "vulnerabilityName": vuln.get("vulnerabilityName", ""),
+            "dateAdded": vuln.get("dateAdded", ""),
+            "shortDescription": vuln.get("shortDescription", ""),
+            "shortDescriptionFr": fr_desc,
+            "requiredAction": vuln.get("requiredAction", ""),
+            "dueDate": vuln.get("dueDate", ""),
+        }
+        for vuln, fr_desc in zip(top_vulns, fr_descs)
+    ]
     return {
         "catalogVersion": data.get("catalogVersion", ""),
         "dateReleased": data.get("dateReleased", ""),

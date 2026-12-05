@@ -149,7 +149,7 @@ export async function getTestimonials(token = null) {
 
 export async function getVeille(limit = 8) {
   try {
-    const res = await request(`/api/veille?limit=${encodeURIComponent(limit)}`, { timeout: 3500 });
+    const res = await request(`/api/veille?limit=${encodeURIComponent(limit)}`, { timeout: 12000 });
     return res && typeof res === 'object' ? res : { items: [], sourceUrl: '' };
   } catch {
     return { items: [], sourceUrl: '' };
