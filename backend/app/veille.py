@@ -14,6 +14,7 @@ _CISA_URL = (
     "known_exploited_vulnerabilities.json"
 )
 _TRANSLATE_URL = "https://translate.googleapis.com/translate_a/single"
+_MYMEMORY_URL = "https://api.mymemory.translated.net/get"
 _CACHE_TTL = 120  # seconds
 _FR_CACHE: dict[str, str] = {}
 
@@ -24,20 +25,37 @@ def _translate_to_french(cve_id: str, text: str) -> str:
         return ""
     if cve_id and cve_id in _FR_CACHE:
         return _FR_CACHE[cve_id]
+
+    translated = ""
     try:
         resp = requests.get(
             _TRANSLATE_URL,
             params={"client": "gtx", "sl": "en", "tl": "fr", "dt": "t", "q": text},
-            timeout=2,
+            timeout=3,
         )
         resp.raise_for_status()
         segments = resp.json()[0]
         translated = "".join(seg[0] for seg in segments if seg and seg[0]).strip()
-        if translated and cve_id:
-            _FR_CACHE[cve_id] = translated
-        return translated or text
-    except Exception:
-        return text
+    except Exception as exc:
+        logger.warning("Google translate fallback for %s: %s", cve_id, exc)
+
+    if not translated or translated == text:
+        try:
+            resp = requests.get(
+                _MYMEMORY_URL,
+                params={"q": text[:500], "langpair": "en|fr"},
+                timeout=3,
+            )
+            resp.raise_for_status()
+            mm_text = resp.json().get("responseData", {}).get("translatedText", "").strip()
+            if mm_text and mm_text.upper() != "NO QUERY SPECIFIED":
+                translated = mm_text
+        except Exception as exc:
+            logger.warning("MyMemory translate fallback for %s: %s", cve_id, exc)
+
+    if translated and translated != text and cve_id:
+        _FR_CACHE[cve_id] = translated
+    return translated or text
 
 
 def _parse_cisa_feed(data: dict, url: str, now: float) -> dict:
