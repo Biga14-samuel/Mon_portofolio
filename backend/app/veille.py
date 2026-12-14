@@ -1,6 +1,7 @@
 """CISA Known Exploited Vulnerabilities feed — cache & parsing logic."""
 
 import logging
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -68,13 +69,14 @@ def _parse_cisa_feed(data: dict, url: str, now: float) -> dict:
         reverse=True,
     )
     top_vulns = vulnerabilities[:12]
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        fr_descs = list(
-            pool.map(
-                lambda v: _translate_to_french(v.get("cveID", ""), v.get("shortDescription", "")),
-                top_vulns,
-            )
-        )
+    missing = [v for v in top_vulns if v.get("cveID") and v.get("cveID") not in _FR_CACHE]
+    if missing:
+        def _bg_translate(vulns: list[dict]) -> None:
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                list(pool.map(lambda v: _translate_to_french(v.get("cveID", ""), v.get("shortDescription", "")), vulns))
+
+        threading.Thread(target=_bg_translate, args=(missing,), daemon=True).start()
+
     items = [
         {
             "cveID": vuln.get("cveID", ""),
@@ -83,11 +85,11 @@ def _parse_cisa_feed(data: dict, url: str, now: float) -> dict:
             "vulnerabilityName": vuln.get("vulnerabilityName", ""),
             "dateAdded": vuln.get("dateAdded", ""),
             "shortDescription": vuln.get("shortDescription", ""),
-            "shortDescriptionFr": fr_desc,
+            "shortDescriptionFr": _FR_CACHE.get(vuln.get("cveID", ""), ""),
             "requiredAction": vuln.get("requiredAction", ""),
             "dueDate": vuln.get("dueDate", ""),
         }
-        for vuln, fr_desc in zip(top_vulns, fr_descs)
+        for vuln in top_vulns
     ]
     return {
         "catalogVersion": data.get("catalogVersion", ""),
