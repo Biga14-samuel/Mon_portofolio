@@ -27,6 +27,7 @@ import { VeilleSection } from './VeilleSection';
 import { useI18n } from '@/i18n/useI18n';
 import { playClick, playHover, toggleSound } from '@/lib/sounds';
 import { tagTone } from '@/lib/tags';
+import { DEFAULT_ITEMS } from '@/lib/defaultItems';
 import { useTheme } from '@/lib/useTheme';
 
 const LOGOS = [
@@ -139,7 +140,11 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
       fetch('/api/testimonials').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ]).then(([itemsData, testData]) => {
       if (!active) return;
-      if (Array.isArray(itemsData)) setItems(itemsData);
+      if (Array.isArray(itemsData) && itemsData.length > 0) {
+        setItems(itemsData);
+      } else {
+        setItems(DEFAULT_ITEMS);
+      }
       if (Array.isArray(testData)) setTestimonials(testData);
       setLoading(false);
     });

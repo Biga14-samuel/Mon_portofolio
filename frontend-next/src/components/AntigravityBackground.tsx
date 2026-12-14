@@ -174,5 +174,19 @@ export function AntigravityBackground({ isDark }: { isDark: boolean }) {
     };
   }, [isDark]);
 
-  return <canvas ref={canvasRef} className="particle-canvas" aria-hidden="true" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="particle-canvas"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        width: '100vw',
+        height: '100vh',
+        pointerEvents: 'none',
+        zIndex: 0,
+      }}
+      aria-hidden="true"
+    />
+  );
 }
