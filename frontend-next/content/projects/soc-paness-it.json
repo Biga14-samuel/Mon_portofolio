@@ -1,0 +1,17 @@
+{
+  "slug": "soc-paness-it",
+  "featured": true,
+  "year": "2026",
+  "labContext": true,
+  "tags": ["Wazuh", "Suricata", "VirtualBox", "SIEM", "SOC"],
+  "fr": {
+    "title": "Conception & déploiement d’un SOC Open-Source (cas PANESS IT)",
+    "meta": "5 VMs (VirtualBox NAT) · 9 phases · 4 scénarios · 0 FCFA",
+    "summary": "Architecture SIEM/SOC complète réalisée en laboratoire personnel : collecte de journaux, détection d’intrusions et réponse aux incidents."
+  },
+  "en": {
+    "title": "Design & Deployment of an Open-Source SOC (PANESS IT Case)",
+    "meta": "5 VMs (VirtualBox NAT) · 9 phases · 4 scenarios · 0 FCFA",
+    "summary": "Complete SIEM/SOC architecture built in a personal lab: log collection, intrusion detection, and incident response."
+  }
+}
