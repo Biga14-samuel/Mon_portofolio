@@ -1,112 +1,372 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { ContactForm } from './ContactForm';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowDownRight,
+  ArrowUp,
+  FileDown,
+  Github,
+  Linkedin,
+  Mail,
+  Moon,
+  SearchX,
+  Share2,
+  Sun,
+  Terminal,
+} from 'lucide-react';
+import { AntigravityBackground } from './AntigravityBackground';
+import { DynamicLogo } from './DynamicLogo';
+import { ItemCard, PortfolioItem } from './ItemCard';
+import { PillBadge } from './PillBadge';
+import { ProjectCaseModal } from './ProjectCaseModal';
+import { RealisationsSection } from './RealisationsSection';
 import { SocTopology3D } from './SocTopology3D';
+import { StackToolsSection } from './StackToolsSection';
+import { TestimonialItem, TestimonialSection } from './TestimonialSection';
 import { VeilleSection } from './VeilleSection';
-
-interface DbItem {
-  id: number;
-  type: string;
-  title: string;
-  subtitle?: string;
-  category?: string;
-  description: string;
-  github_url?: string;
-  demo_url?: string;
-  featured?: boolean;
-}
-
-interface Testimonial {
-  id: number;
-  client_name: string;
-  client_company?: string;
-  linkedin_url?: string;
-  content: string;
-}
+import { useI18n } from '@/i18n/useI18n';
+import { playClick, playHover, toggleSound } from '@/lib/sounds';
+import { tagTone } from '@/lib/tags';
+import { useTheme } from '@/lib/useTheme';
 
 const LOGOS = [
-  { src: '/Logos/paness.webp', name: 'PANESS IT' },
-  { src: '/Logos/ihtm.webp', name: 'IHTM' },
-  { src: '/Logos/minat.webp', name: 'MINAT' },
-  { src: '/Logos/minsep.webp', name: 'MINSEP' },
-  { src: '/Logos/hgy.webp', name: 'Hôpital Général' },
-  { src: '/Logos/hcy.webp', name: 'Hôpital Central' },
-  { src: '/Logos/cury.webp', name: 'CURY' },
-  { src: '/Logos/vision-finance.png', name: 'Vision Finance S.A' },
+  { src: '/Logos/paness.webp', name: 'PANESS IT', alt: 'PANESS IT' },
+  { src: '/Logos/ihtm.webp', name: 'IHTM', alt: 'IHTM' },
+  { src: '/Logos/minat.webp', name: 'MINAT', alt: 'MINAT' },
+  { src: '/Logos/minsep.webp', name: 'MINSEP', alt: 'MINSEP' },
+  { src: '/Logos/hgy.webp', name: 'Hôpital Général', alt: 'Hôpital Général de Yaoundé' },
+  { src: '/Logos/hcy.webp', name: 'Hôpital Central', alt: 'Hôpital Central de Yaoundé' },
+  { src: '/Logos/cury.webp', name: 'CURY', alt: 'CURY' },
+  { src: '/Logos/vision-finance.png', name: 'Vision Finance S.A', alt: 'Vision Finance S.A', squareBg: true },
 ];
 
+const DEFAULT_FEATURED_SOC: PortfolioItem = {
+  id: 'soc-paness-featured',
+  type: 'realisation',
+  title: 'Conception et mise en place d’un SOC Open-Source (Cas de PANESS)',
+  category: 'Cybersécurité & SOC',
+  featured: true,
+  description:
+    'Conception, déploiement et validation d’un Centre d’Opérations de Sécurité (SOC) complet pour l’entreprise PANESS IT dans un laboratoire virtualisé (5 VMs) : Wazuh SIEM, Suricata IDS, YARA, MISP, DFIR-IRIS et Shuffle SOAR.',
+  content: {
+    stack: ['Wazuh SIEM', 'Suricata IDS', 'YARA', 'MISP', 'DFIR-IRIS', 'Shuffle SOAR'],
+    pdf_url: '/Memoire_SOC_PANESS_Samnick_Biga.pdf',
+  },
+};
+
 export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' | 'en' }) {
-  const [locale, setLocale] = useState<'fr' | 'en'>(initialLocale);
-  const [items, setItems] = useState<DbItem[]>([]);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  const [shareMsg, setShareMsg] = useState('');
+  const { locale, t, toggleLocale } = useI18n(initialLocale);
+  const { isDark, toggleTheme } = useTheme();
+
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [items, setItems] = useState<PortfolioItem[]>([]);
+  const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [caseStudyItem, setCaseStudyItem] = useState<PortfolioItem | null>(null);
+
+  // Typewriter roles
+  const roles = useMemo(
+    () => [
+      t('hero.roles.0') !== 'hero.roles.0' ? t('hero.roles.0') : 'Administrateur réseau & sécurité',
+      'SOC Analyst Junior',
+      'IT Consultant',
+    ],
+    [t]
+  );
+  const [typedText, setTypedText] = useState('Administrateur réseau & sécurité');
 
   useEffect(() => {
-    fetch('/api/items')
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data) => {
-        if (Array.isArray(data)) setItems(data);
-      })
-      .catch(() => {});
+    let roleIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let timer: ReturnType<typeof setTimeout>;
 
-    fetch('/api/testimonials')
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data) => {
-        if (Array.isArray(data)) setTestimonials(data);
-      })
-      .catch(() => {});
+    const tick = () => {
+      const current = roles[roleIdx % roles.length];
+      if (!deleting) {
+        charIdx++;
+        setTypedText(current.slice(0, charIdx));
+        if (charIdx >= current.length) {
+          deleting = true;
+          timer = setTimeout(tick, 1800);
+          return;
+        }
+        timer = setTimeout(tick, 55);
+      } else {
+        charIdx--;
+        setTypedText(current.slice(0, charIdx));
+        if (charIdx <= 0) {
+          deleting = false;
+          roleIdx++;
+          timer = setTimeout(tick, 300);
+          return;
+        }
+        timer = setTimeout(tick, 30);
+      }
+    };
+    timer = setTimeout(tick, 500);
+    return () => clearTimeout(timer);
+  }, [roles]);
+
+  // Clock
+  const [clockLabel, setClockLabel] = useState('');
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      setClockLabel(
+        now.toLocaleString(locale === 'en' ? 'en-US' : 'fr-FR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })
+      );
+    };
+    updateClock();
+    const id = setInterval(updateClock, 1000);
+    return () => clearInterval(id);
+  }, [locale]);
+
+  // Fetch data from Next.js + Neon APIs
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch('/api/items').then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch('/api/testimonials').then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    ]).then(([itemsData, testData]) => {
+      if (!active) return;
+      if (Array.isArray(itemsData)) setItems(itemsData);
+      if (Array.isArray(testData)) setTestimonials(testData);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const realisations = items.filter((i) => i.type === 'realisation');
-  const competences = items.filter((i) => i.type === 'competence');
+  // Contact form
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactSubject, setContactSubject] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [contactError, setContactError] = useState('');
+
+  // Testimonial modal
+  const [showTestimonialModal, setShowTestimonialModal] = useState(false);
+  const [testName, setTestName] = useState('');
+  const [testCompany, setTestCompany] = useState('');
+  const [testLinkedin, setTestLinkedin] = useState('');
+  const [testContent, setTestContent] = useState('');
+  const [testStatus, setTestStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+
+  const categoryFilters = useMemo(() => {
+    const set = new Set<string>();
+    items.forEach((it) => {
+      if (it.category) set.add(it.category);
+    });
+    return Array.from(set);
+  }, [items]);
+
+  const filteredItems = useMemo(
+    () => (selectedCategory ? items.filter((i) => i.category === selectedCategory) : items),
+    [items, selectedCategory]
+  );
+
+  const grouped = useMemo(
+    () => ({
+      parcours: filteredItems.filter((i) => i.type === 'parcours'),
+      competence: filteredItems.filter((i) => i.type === 'competence'),
+      realisation: filteredItems.filter((i) => i.type === 'realisation'),
+      blog: filteredItems.filter((i) => i.type === 'blog'),
+    }),
+    [filteredItems]
+  );
+
+  const featuredProject =
+    items.find((i) => i.type === 'realisation' && i.featured) ||
+    grouped.realisation[0] ||
+    DEFAULT_FEATURED_SOC;
+
+  const quickQuestions = useMemo(
+    () =>
+      locale === 'en'
+        ? [
+            'Are you available for an internship or junior role?',
+            'What types of projects or missions do you accept?',
+            'Can you configure a PfSense firewall?',
+            'Can you deploy a Wazuh SIEM / SOC?',
+          ]
+        : [
+            'Êtes-vous disponible pour une opportunité ?',
+            'Quels types de projets ou missions acceptez-vous ?',
+            'Pouvez-vous configurer un firewall PfSense ?',
+            'Intervenez-vous sur les réseaux et systèmes Linux/Windows ?',
+          ],
+    [locale]
+  );
+
+  async function handleContactSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setContactStatus('sending');
+    setContactError('');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: contactEmail.split('@')[0] || 'Visiteur',
+          email: contactEmail,
+          subject: contactSubject || 'Prise de contact Portfolio',
+          message: contactMessage,
+          website: '',
+        }),
+      });
+      if (!res.ok) throw new Error('Erreur lors de l’envoi.');
+      setContactStatus('success');
+      setContactEmail('');
+      setContactSubject('');
+      setContactMessage('');
+    } catch {
+      setContactStatus('error');
+      setContactError(
+        locale === 'en'
+          ? 'Sending failed. Try again or write directly.'
+          : 'L’envoi a échoué. Réessayez ou écrivez-moi directement.'
+      );
+    }
+  }
+
+  async function handleTestimonialSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setTestStatus('sending');
+    try {
+      const res = await fetch('/api/testimonials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          client_name: testName,
+          client_company: testCompany,
+          linkedin_url: testLinkedin,
+          content: testContent,
+        }),
+      });
+      if (!res.ok) throw new Error('Erreur');
+      setTestStatus('success');
+      setTestName('');
+      setTestCompany('');
+      setTestLinkedin('');
+      setTestContent('');
+      setTimeout(() => {
+        setShowTestimonialModal(false);
+        setTestStatus('idle');
+      }, 1400);
+    } catch {
+      setTestStatus('error');
+    }
+  }
 
   async function handleShare() {
-    const url = typeof window !== 'undefined' ? window.location.href : 'https://raoulbiga-phi.vercel.app/';
+    playClick();
+    const url = window.location.href;
     try {
       if (navigator.share) {
         await navigator.share({ title: 'Samnick Biga Raoul Aubin', url });
       } else if (navigator.clipboard) {
         await navigator.clipboard.writeText(url);
-        setShareMsg(locale === 'en' ? 'Link copied!' : 'Lien copié !');
-        setTimeout(() => setShareMsg(''), 2500);
       }
     } catch {
-      // User cancelled share
+      // Cancelled
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0e17] text-[#f8fafc]">
-      {/* Sticky Topbar */}
-      <div className="sticky top-3.5 z-40 mx-auto w-full px-4 text-center">
-        <header className="inline-flex max-w-full flex-wrap items-center justify-between gap-3 rounded-full border border-white/10 bg-[#0a0e17]/90 px-4 py-2 backdrop-blur-md">
-          <a href="#accueil" className="inline-flex items-center gap-2.5 text-sm font-bold text-white">
-            <span className="h-3 w-3 rounded-full bg-[#e95420]" />
-            <span>{locale === 'en' ? 'My portfolio' : 'Mon portfolio'}</span>
+    <div className="app-shell">
+      <AntigravityBackground isDark={isDark} />
+
+      <div className="topbar-wrapper">
+        <header className="topbar">
+          <a href="#accueil" className="brand" onClick={playClick} onMouseEnter={playHover}>
+            <DynamicLogo />
+            <span style={{ marginLeft: 10 }}>{t('nav.brand')}</span>
           </a>
-          <nav className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-slate-300" aria-label="Navigation principale">
+
+          <button
+            className="hamburger"
+            type="button"
+            onClick={() => {
+              setMenuOpen((o) => !o);
+              playClick();
+            }}
+            aria-label="Menu"
+          >
+            <span className="hamburger-line" />
+            <span className="hamburger-line" />
+            <span className="hamburger-line" />
+          </button>
+
+          <nav
+            className={`nav-links ${menuOpen ? 'is-open' : ''}`}
+            aria-label="Navigation principale"
+            onClick={() => setMenuOpen(false)}
+          >
             <button
+              className="nav-button nav-button--theme"
               type="button"
-              onClick={() => setLocale(locale === 'fr' ? 'en' : 'fr')}
-              className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white transition hover:border-[#ff7844]"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleTheme();
+                playClick();
+              }}
+              onMouseEnter={playHover}
+              aria-label={isDark ? 'Mode clair' : 'Mode sombre'}
+            >
+              {isDark ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+
+            <button
+              className="nav-button nav-button--lang"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleLocale();
+                playClick();
+              }}
+              onMouseEnter={playHover}
+              aria-label="Changer de langue / Switch language"
             >
               {locale === 'fr' ? 'EN' : 'FR'}
             </button>
-            <a href="#apropos" className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white">
-              {locale === 'en' ? 'About' : 'À propos'}
+
+            <button
+              className="nav-button nav-button--sound"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setAudioEnabled(toggleSound());
+              }}
+              onMouseEnter={playHover}
+            >
+              {audioEnabled ? t('nav.soundOn') : t('nav.soundOff')}
+            </button>
+
+            <a href="#apropos" onClick={playClick} onMouseEnter={playHover}>
+              {t('nav.about')}
             </a>
-            <a href="#competences" className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white">
-              {locale === 'en' ? 'Skills' : 'Compétences'}
+            <a href="#parcours" onClick={playClick} onMouseEnter={playHover}>
+              {t('nav.journey')}
             </a>
-            <a href="#realisations" className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white">
-              {locale === 'en' ? 'Projects' : 'Réalisations'}
+            <a href="#competences" onClick={playClick} onMouseEnter={playHover}>
+              {t('nav.stack')}
             </a>
-            <a href="#veille" className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white">
-              {locale === 'en' ? 'Watch' : 'Veille'}
+            <a href="#realisations" onClick={playClick} onMouseEnter={playHover}>
+              {t('nav.projects')}
             </a>
-            <a href="#contact" className="rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white">
-              Contact
+            <a href="#contact" onClick={playClick} onMouseEnter={playHover}>
+              {t('nav.contact')}
             </a>
           </nav>
         </header>
@@ -114,329 +374,555 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
 
       <main id="accueil">
         {/* Hero */}
-        <section className="mx-auto grid w-[min(1320px,calc(100%-32px))] min-h-[calc(100vh-76px)] grid-cols-1 items-center gap-10 py-12 lg:grid-cols-[0.95fr_1.05fr]">
-          <div>
-            <div className="inline-flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#111827] px-4 py-2.5 text-sm text-slate-300">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#2fb344]" />
-              <strong className="text-[#34d399]">
-                {locale === 'en' ? 'Available' : 'Disponible'}
-              </strong>
-              <span>
-                {locale === 'en'
-                  ? 'Internship, junior role, IT or cybersecurity mission.'
-                  : 'Stage, emploi junior, mission IT ou cybersécurité.'}
-              </span>
+        <section className="hero">
+          <div className="hero-copy">
+            <div className="availability-card" aria-label="Statut professionnel">
+              <span className="availability-dot" aria-hidden="true" />
+              <strong>{t('hero.available')}</strong>
+              <span>{t('hero.availableDesc')}</span>
             </div>
 
-            <h1 className="my-4 text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              SAMNICK BIGA RAOUL AUBIN
-            </h1>
+            <h1 className="hero-name">SAMNICK BIGA RAOUL AUBIN</h1>
 
-            <p className="mb-4 font-mono text-xl font-bold text-[#ff9d75] sm:text-2xl">
-              {locale === 'en'
-                ? 'Network & Security Administrator • SOC Analyst'
-                : 'Administrateur réseau & sécurité • SOC Analyst'}
-            </p>
+            <h2 className="terminal-typewriter">
+              <span className="terminal-typewriter__text">{typedText}</span>
+              <span className="terminal-typewriter__cursor" aria-hidden="true">
+                _
+              </span>
+            </h2>
 
-            <p className="mb-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              {locale === 'en'
-                ? 'I design, secure, and document network environments with a focus on monitoring, threat detection, and incident response.'
-                : 'Je conçois, sécurise et documente des environnements réseau avec une attention particulière pour la supervision, la détection et la réponse aux incidents.'}
-            </p>
+            <p>{t('hero.description')}</p>
 
-            <ul className="mb-6 grid gap-2 text-sm font-semibold text-slate-200 sm:text-base">
-              <li className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[#ff7844]" />
-                Yaoundé, Cameroun
-              </li>
-              <li className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[#ff7844]" />
-                {locale === 'en'
-                  ? 'Networks (Cisco, PfSense), Systems (Linux/Windows), Security (SIEM, EDR)'
-                  : 'Réseaux (Cisco, PfSense), Systèmes (Linux/Windows), Sécurité (SIEM, EDR)'}
-              </li>
-              <li className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[#ff7844]" />
-                {locale === 'en'
-                  ? 'Detection, incident response & hardening'
-                  : 'Détection, réponse aux incidents et hardening'}
-              </li>
+            <ul className="hero-facts" aria-label="Informations principales">
+              <li>{t('hero.location')}</li>
+              <li>{t('hero.skills')}</li>
+              <li>{t('hero.work')}</li>
             </ul>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="hero-actions">
               <a
+                className="button primary"
                 href="#realisations"
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#c44111] px-5 text-sm font-bold text-white transition hover:bg-[#a03108]"
+                onClick={playClick}
+                onMouseEnter={playHover}
               >
-                {locale === 'en' ? 'View my projects' : 'Voir mes projets'}
+                <span>{t('hero.cta_projects')}</span>
+                <ArrowDownRight size={16} aria-hidden="true" />
               </a>
               <a
+                className="button button-pill tertiary"
                 href="/CV_Samnick_Biga_Raoul_Aubin.pdf"
                 download="CV_Samnick_Biga_Raoul_Aubin.pdf"
-                className="inline-flex min-h-[44px] items-center rounded-full border border-[#ff7844]/40 bg-[#ff7844]/10 px-5 text-sm font-semibold text-[#ffb08f] transition hover:bg-[#ff7844]/20"
+                onClick={playClick}
+                onMouseEnter={playHover}
               >
-                {locale === 'en' ? 'Download my CV' : 'Télécharger mon CV'}
+                {t('hero.cta_cv')}
+                <span className="icon-circle">
+                  <FileDown size={16} />
+                </span>
               </a>
               <button
+                className="button button-pill quaternary"
                 type="button"
                 onClick={handleShare}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-white/15 bg-[#111827] px-5 text-sm font-semibold text-white transition hover:border-[#ff7844]"
+                onMouseEnter={playHover}
               >
-                {shareMsg || (locale === 'en' ? 'Share' : 'Partager')}
+                {t('hero.cta_share')}
+                <span className="icon-circle">
+                  <Share2 size={16} />
+                </span>
               </button>
             </div>
+
+            <a className="scroll-cue" href="#realisations" onClick={playClick} onMouseEnter={playHover}>
+              <span />
+              {t('hero.scroll')}
+            </a>
           </div>
 
-          <figure className="relative mx-auto w-full max-w-[360px] overflow-hidden rounded-3xl border border-white/15 bg-[#111827] shadow-2xl aspect-[4/5]">
+          <figure className="hero-visual profile-photo-card">
             <img
-              src="/profile-photo.webp"
+              src="/profile-photo-380.webp"
+              srcSet="/profile-photo-380.webp 380w, /profile-photo.webp 488w"
+              sizes="(max-width: 600px) 300px, 380px"
               alt="Portrait de Samnick Biga Raoul Aubin"
-              className="h-full w-full object-cover object-[center_15%]"
+              width={380}
+              height={475}
+              fetchPriority="high"
             />
           </figure>
         </section>
 
-        {/* Trust Logos (4x2) */}
-        <section className="border-y border-white/10 py-14 px-4 text-center">
-          <p className="mb-8 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
-            {locale === 'en' ? 'Trusted by' : 'Ils m’ont fait confiance'}
-          </p>
-          <div className="mx-auto grid max-w-[900px] grid-cols-2 justify-items-center gap-6 sm:grid-cols-4">
+        {/* Logo Wall 4x2 */}
+        <section className="logo-wall-section">
+          <p className="logo-wall-title">{t('trust')}</p>
+          <div className="logo-wall-grid">
             {LOGOS.map((logo) => (
-              <figure key={logo.name} className="flex flex-col items-center gap-2">
+              <figure key={logo.name} className="logo-wall-item">
                 <img
                   src={logo.src}
-                  alt={logo.name}
+                  alt={logo.alt}
+                  title={logo.alt}
+                  className={logo.squareBg ? 'logo-square-bg' : undefined}
                   width={52}
                   height={52}
                   loading="lazy"
-                  className="h-[52px] w-[52px] rounded-xl border border-white/10 bg-white/95 object-contain p-1.5"
                 />
-                <figcaption className="text-xs font-semibold text-slate-400">{logo.name}</figcaption>
+                <figcaption>{logo.name}</figcaption>
               </figure>
             ))}
           </div>
         </section>
 
         {/* À propos */}
-        <section id="apropos" className="mx-auto my-20 w-[min(1200px,calc(100%-32px))] rounded-3xl border border-white/10 bg-[#111827] p-8 sm:p-12">
-          <div className="mb-8 border-b border-white/10 pb-4">
-            <h2 className="text-3xl font-extrabold text-white">
-              {locale === 'en' ? 'About' : 'À propos'}
-            </h2>
+        <section className="about-section" id="apropos" aria-labelledby="about-title">
+          <div className="section-heading">
+            <h2 id="about-title">{t('about.title')}</h2>
           </div>
-          <h3 className="mb-4 text-xl font-bold text-white sm:text-2xl">
-            {locale === 'en'
-              ? 'Analytical rigor, hands-on execution, and commitment to building reliable systems.'
-              : 'Rigueur d’analyse, sens pratique et engagement pour bâtir des solutions technologiques fiables et pérennes.'}
-          </h3>
-          <p className="mb-8 max-w-4xl text-base leading-relaxed text-slate-300">
-            {locale === 'en'
-              ? 'Holder of a Bachelor of Science (B.Sc.) in Computer Engineering (Networks & Security) with Honors, I approach every project with method, precision, and operational discipline.'
-              : 'Professionnel de l’informatique diplômé d’une Licence en Génie Informatique (B.Sc., option Réseaux et Sécurité) avec mention Bien, j’aborde chaque projet avec méthode, exigence et maîtrise opérationnelle du terrain.'}
-          </p>
-          <div className="grid gap-5 md:grid-cols-3">
-            {[
-              {
-                num: '01',
-                fr: ['Méthode & Rigueur', 'Analyse approfondie, conception soignée, tests complets et documentation claire.'],
-                en: ['Method & Rigor', 'Deep analysis, clean architecture, thorough testing, and clear documentation.'],
-              },
-              {
-                num: '02',
-                fr: ['Adaptabilité & Évolution', 'Apprentissage continu et aisance sur de nouveaux environnements et méthodologies.'],
-                en: ['Adaptability & Growth', 'Continuous learning and fast mastery of new environments and workflows.'],
-              },
-              {
-                num: '03',
-                fr: ['Engagement & Collaboration', 'Sens des responsabilités, communication transparente et efficacité en équipe.'],
-                en: ['Commitment & Teamwork', 'Strong ownership, clear communication, and effective team collaboration.'],
-              },
-            ].map((card) => (
-              <article key={card.num} className="rounded-2xl border border-white/10 bg-[#1e293b]/70 p-6">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff7844]/15 font-mono text-sm font-bold text-[#ff7844]">
-                  {card.num}
-                </span>
-                <h4 className="mt-4 mb-2 text-lg font-bold text-white">
-                  {locale === 'en' ? card.en[0] : card.fr[0]}
-                </h4>
-                <p className="text-sm leading-relaxed text-slate-300">
-                  {locale === 'en' ? card.en[1] : card.fr[1]}
-                </p>
-              </article>
-            ))}
+          <div className="about-lead">
+            <h3>{t('about.lead')}</h3>
+            <p>{t('about.bio')}</p>
+          </div>
+          <div className="about-grid">
+            <article className="about-card">
+              <span>01</span>
+              <h3>{t('about.card1_title')}</h3>
+              <p>{t('about.card1_body')}</p>
+            </article>
+            <article className="about-card">
+              <span>02</span>
+              <h3>{t('about.card2_title')}</h3>
+              <p>{t('about.card2_body')}</p>
+            </article>
+            <article className="about-card">
+              <span>03</span>
+              <h3>{t('about.card3_title')}</h3>
+              <p>{t('about.card3_body')}</p>
+            </article>
           </div>
         </section>
 
-        {/* Projet à la une + SocTopology3D */}
-        <section id="realisations" className="mx-auto my-20 w-[min(1200px,calc(100%-32px))]">
-          <div className="mb-8 border-b border-white/10 pb-4">
-            <h2 className="text-3xl font-extrabold text-white">
-              {locale === 'en' ? 'Featured Project' : 'Projet à la une'}
-            </h2>
+        {/* Projet à la une */}
+        <section className="featured-section" id="projet-a-la-une" aria-labelledby="featured-title">
+          <div className="section-heading">
+            <h2 id="featured-title">{t('featured.title')}</h2>
           </div>
+          <div className="featured-grid featured-grid--single">
+            <article className="featured-project-card featured-project-card--split">
+              <div className="featured-project-card__content">
+                <div className="featured-badge-row">
+                  <PillBadge tone={tagTone(featuredProject.category || '')}>
+                    {featuredProject.category}
+                  </PillBadge>
+                </div>
+                <h3>{featuredProject.title}</h3>
+                <p>{featuredProject.description}</p>
 
-          <article className="grid items-center gap-8 rounded-3xl border border-white/10 bg-[#111827] p-7 lg:grid-cols-[1.15fr_0.85fr] lg:p-10">
-            <div className="flex flex-col gap-4">
-              <span className="w-fit rounded-full border border-[#ff7844]/40 bg-[#ff7844]/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#ff9d75]">
-                Cybersécurité &amp; SOC
-              </span>
-              <h3 className="text-2xl font-extrabold text-white sm:text-3xl">
-                {locale === 'en'
-                  ? 'Design & Deployment of an Open-Source SOC (PANESS IT Case)'
-                  : 'Conception et mise en place d’un SOC Open-Source (Cas de PANESS)'}
-              </h3>
-              <p className="text-base leading-relaxed text-slate-300">
-                {locale === 'en'
-                  ? 'Full Security Operations Center deployed in a 5-VM virtualized lab: Wazuh SIEM, Suricata IDS, YARA, MISP, DFIR-IRIS, and Shuffle SOAR.'
-                  : 'Centre d’Opérations de Sécurité complet déployé dans un laboratoire virtualisé (5 VMs) : Wazuh SIEM, Suricata IDS, YARA, MISP, DFIR-IRIS et Shuffle SOAR.'}
-              </p>
-
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  ['5 VMs', 'VirtualBox NAT'],
-                  ['9 Phases', locale === 'en' ? 'Deployment' : 'Déploiement'],
-                  ['4 Scénarios', locale === 'en' ? 'Real attacks' : 'Tests réels'],
-                  ['0 FCFA', locale === 'en' ? 'Open-Source' : 'Licences Open-Source'],
-                ].map(([val, lbl]) => (
-                  <div key={val} className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5">
-                    <strong className="block font-mono text-base font-extrabold text-white">{val}</strong>
-                    <span className="text-xs text-slate-300">{lbl}</span>
+                <div className="featured-key-metrics">
+                  <div className="metric-pill">
+                    <strong>5 VMs</strong>
+                    <span>VirtualBox NAT</span>
                   </div>
-                ))}
-              </div>
-
-              <div className="mt-2">
-                <a
-                  href="/Memoire_SOC_PANESS_Samnick_Biga.pdf"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#c44111] px-6 text-sm font-bold text-white transition hover:bg-[#a03108]"
-                >
-                  {locale === 'en' ? 'Read the SOC Thesis (PDF)' : 'Consulter le mémoire complet (PDF)'}
-                </a>
-              </div>
-            </div>
-
-            <SocTopology3D locale={locale} />
-          </article>
-
-          {realisations.length > 0 && (
-            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {realisations.map((proj) => (
-                <article
-                  key={proj.id}
-                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#111827] p-6 transition hover:-translate-y-1 hover:border-[#ff7844]/40"
-                >
-                  <div>
-                    <span className="mb-2 inline-block font-mono text-xs font-bold uppercase text-[#ff7844]">
-                      {proj.category || 'Projet'}
-                    </span>
-                    <h4 className="mb-2 text-lg font-bold text-white">{proj.title}</h4>
-                    <p className="text-sm leading-relaxed text-slate-300">{proj.description}</p>
+                  <div className="metric-pill">
+                    <strong>9 {t('featured.phases')}</strong>
+                    <span>{t('featured.deployment')}</span>
                   </div>
-                </article>
+                  <div className="metric-pill">
+                    <strong>4 {locale === 'en' ? 'Scenarios' : 'Scénarios'}</strong>
+                    <span>{t('featured.real_tests')}</span>
+                  </div>
+                  <div className="metric-pill">
+                    <strong>0 FCFA</strong>
+                    <span>{t('featured.licenses')}</span>
+                  </div>
+                </div>
+
+                <div className="featured-actions">
+                  <button
+                    className="button primary"
+                    type="button"
+                    onClick={() => {
+                      setCaseStudyItem(featuredProject);
+                      playClick();
+                    }}
+                    onMouseEnter={playHover}
+                  >
+                    <Terminal size={16} aria-hidden="true" />
+                    <span>{t('featured.explore')}</span>
+                  </button>
+                </div>
+              </div>
+              <div className="featured-project-card__visual">
+                <SocTopology3D locale={locale} />
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* Filtres */}
+        {categoryFilters.length > 0 && (
+          <section className="filter-band compact" aria-label="Filtrer par tag">
+            <button
+              className={`filter-pill small ${selectedCategory === '' ? 'active' : ''}`}
+              type="button"
+              onClick={() => setSelectedCategory('')}
+            >
+              {t('filter.all')}
+            </button>
+            {categoryFilters.map((cat) => (
+              <button
+                key={cat}
+                className={`filter-pill ${selectedCategory === cat ? 'active' : ''} ${tagTone(cat)}`}
+                type="button"
+                onClick={() => setSelectedCategory((c) => (c === cat ? '' : cat))}
+              >
+                {cat}
+              </button>
+            ))}
+          </section>
+        )}
+
+        {/* Parcours */}
+        <section className="content-section" id="parcours" aria-labelledby="parcours-title">
+          <div className="section-heading">
+            <h2 id="parcours-title">{t('sections.journey')}</h2>
+          </div>
+          {grouped.parcours.length > 0 ? (
+            <div className="cards-grid">
+              {grouped.parcours.map((item) => (
+                <ItemCard key={item.id} item={item} onViewCase={setCaseStudyItem} />
               ))}
+            </div>
+          ) : (
+            <div className="empty-state-card">
+              <SearchX className="empty-icon" size={48} />
+              <p>{t('empty.journey')}</p>
             </div>
           )}
         </section>
 
-        {/* Compétences */}
-        {competences.length > 0 && (
-          <section id="competences" className="mx-auto my-16 w-[min(1200px,calc(100%-32px))]">
-            <div className="mb-8 border-b border-white/10 pb-4">
-              <h2 className="text-3xl font-extrabold text-white">
-                {locale === 'en' ? 'Stack & Tools' : 'Stack & Outils'}
-              </h2>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {competences.map((skill) => (
-                <article key={skill.id} className="rounded-2xl border border-white/10 bg-[#111827] p-5">
-                  <h3 className="mb-1 text-base font-bold text-white">{skill.title}</h3>
-                  <p className="text-sm text-slate-300">{skill.description}</p>
-                </article>
+        {/* Stack & Outils */}
+        <StackToolsSection
+          items={grouped.competence}
+          realisations={grouped.realisation}
+          loading={loading}
+          emptyText={t('empty.stack')}
+          locale={locale}
+          t={t}
+          onViewCase={setCaseStudyItem}
+        />
+
+        {/* Réalisations */}
+        <RealisationsSection
+          items={grouped.realisation}
+          loading={loading}
+          title={t('sections.projects')}
+          emptyText={t('empty.projects')}
+          onViewCase={setCaseStudyItem}
+        />
+
+        {/* Blog */}
+        <section className="content-section blog-section" id="blog" aria-labelledby="blog-title">
+          <div className="section-heading">
+            <h2 id="blog-title">{t('sections.blog')}</h2>
+          </div>
+          {grouped.blog.length > 0 ? (
+            <div className="blog-grid blog-grid--managed">
+              {grouped.blog.map((item) => (
+                <ItemCard key={item.id} item={item} onViewCase={setCaseStudyItem} />
               ))}
             </div>
-          </section>
-        )}
+          ) : (
+            <div className="empty-state-card blog-empty-state">
+              <SearchX className="empty-icon" size={48} />
+              <p>{t('empty.blog')}</p>
+            </div>
+          )}
+        </section>
 
         {/* Témoignages */}
-        {testimonials.length > 0 && (
-          <section id="temoignages" className="mx-auto my-16 w-[min(1200px,calc(100%-32px))]">
-            <div className="mb-8 border-b border-white/10 pb-4">
-              <h2 className="text-3xl font-extrabold text-white">
-                {locale === 'en' ? 'Testimonials' : 'Selon leurs propres mots'}
-              </h2>
-            </div>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {testimonials.map((item) => (
-                <article key={item.id} className="rounded-2xl border border-white/10 bg-[#111827] p-6">
-                  <p className="mb-4 text-sm leading-relaxed text-slate-200">« {item.content} »</p>
-                  <strong className="block text-sm font-bold text-white">{item.client_name}</strong>
-                  {item.client_company && (
-                    <span className="text-xs text-slate-400">{item.client_company}</span>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
+        <TestimonialSection
+          testimonials={testimonials}
+          loading={loading}
+          title={t('sections.testimonials')}
+          emptyText={t('empty.testimonials')}
+          leaveText={t('testimonials.leave')}
+          onAddTestimonial={() => {
+            setShowTestimonialModal(true);
+            playClick();
+          }}
+        />
 
-        {/* Veille automatique (FR / EN) */}
-        <VeilleSection locale={locale} />
+        {/* Veille automatique FR/EN */}
+        <VeilleSection locale={locale} t={t} onHover={playHover} onClickSound={playClick} />
 
         {/* Contact */}
         <section
+          className="contact-section contact-section--artistic"
           id="contact"
-          className="mx-auto my-20 grid w-[min(1200px,calc(100%-32px))] gap-8 rounded-3xl border border-white/10 bg-[#111827] p-8 lg:grid-cols-[1.15fr_0.85fr] lg:p-12"
+          aria-labelledby="contact-title"
         >
-          <div>
-            <h2 className="mb-3 text-3xl font-extrabold text-white">Contact</h2>
-            <p className="mb-6 text-slate-300">
-              {locale === 'en'
-                ? 'Ask me your questions or tell me about your projects.'
-                : 'Posez-moi vos questions ou faites-moi part de vos projets.'}
-            </p>
-            <ContactForm locale={locale} />
+          <div className="contact-copy">
+            <h2 id="contact-title">{t('contact.title')}</h2>
+            <p>{t('contact.intro')}</p>
+
+            <form onSubmit={handleContactSubmit} className="styled-contact-form" id="contact-form">
+              <div className="form-row">
+                <span className="row-label">{t('contact.to')}</span>
+                <span className="row-static-text">Samnick Biga Raoul Aubin</span>
+                {contactStatus === 'success' && (
+                  <span className="row-feedback">{t('contact.received')}</span>
+                )}
+              </div>
+
+              <div className="form-row">
+                <label htmlFor="contact-email" className="row-label">
+                  {t('contact.from')}
+                </label>
+                <input
+                  id="contact-email"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  type="email"
+                  required
+                  placeholder={locale === 'en' ? 'you@example.com' : 'vous@exemple.com'}
+                  className="row-input"
+                />
+              </div>
+
+              <div className="form-row">
+                <label htmlFor="contact-subject" className="row-label">
+                  {t('contact.subject')}
+                </label>
+                <input
+                  id="contact-subject"
+                  value={contactSubject}
+                  onChange={(e) => setContactSubject(e.target.value)}
+                  type="text"
+                  placeholder={t('contact.subject_placeholder')}
+                  className="row-input"
+                />
+              </div>
+
+              <div className="form-row textarea-row">
+                <label htmlFor="contact-msg" className="row-label">
+                  {t('contact.message')}
+                </label>
+                <textarea
+                  id="contact-msg"
+                  value={contactMessage}
+                  onChange={(e) => setContactMessage(e.target.value)}
+                  required
+                  rows={5}
+                  placeholder={t('contact.message_placeholder')}
+                  className="row-input"
+                />
+              </div>
+
+              {contactStatus === 'error' && (
+                <p className="form-error" role="alert" style={{ marginTop: '1rem' }}>
+                  {contactError}
+                </p>
+              )}
+
+              <div className="form-footer">
+                <button
+                  className="send-button"
+                  type="submit"
+                  disabled={contactStatus === 'sending'}
+                  onMouseEnter={playHover}
+                >
+                  {contactStatus === 'sending' ? t('contact.sending') : t('contact.send')}
+                </button>
+              </div>
+            </form>
           </div>
 
-          <aside className="flex flex-col gap-3">
-            {[
-              ['Email', 'samuelbiga10@gmail.com', 'mailto:samuelbiga10@gmail.com'],
-              ['WhatsApp', '+237 654 881 101', 'https://wa.me/237654881101'],
-              ['LinkedIn', 'linkedin.com/in/aubinbiga', 'https://www.linkedin.com/in/aubinbiga'],
-              ['GitHub', 'github.com/Biga14-samuel', 'https://github.com/Biga14-samuel'],
-            ].map(([label, val, href]) => (
-              <a
-                key={label}
-                href={href}
-                target={href.startsWith('http') ? '_blank' : undefined}
-                rel={href.startsWith('http') ? 'noreferrer' : undefined}
-                className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 transition hover:border-[#ff7844]"
-              >
-                <span className="block text-xs font-bold uppercase text-slate-400">{label}</span>
-                <strong className="text-sm text-white">{val}</strong>
+          <aside className="contact-aside" aria-label="Coordonnées et questions rapides">
+            <div className="contact-panel" aria-label="Coordonnées">
+              <a href="mailto:samuelbiga10@gmail.com" onClick={playClick} onMouseEnter={playHover}>
+                <span>Email</span>
+                <strong>samuelbiga10@gmail.com</strong>
               </a>
-            ))}
-            <div className="relative mt-auto overflow-hidden rounded-2xl border border-white/20 bg-black/25 p-5">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-4 right-3 rotate-12 text-6xl text-[#f8a07d]/80"
+              <a
+                href="https://wa.me/237654881101"
+                target="_blank"
+                rel="noreferrer"
+                onClick={playClick}
+                onMouseEnter={playHover}
               >
-                ✦
-              </span>
-              <span className="block text-xs font-bold uppercase text-slate-300">
-                {locale === 'en' ? 'Location' : 'Localisation'}
-              </span>
-              <strong className="text-sm text-white">Yaoundé, Cameroun</strong>
+                <span>WhatsApp</span>
+                <strong>+237 654 881 101</strong>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/aubinbiga"
+                target="_blank"
+                rel="noreferrer"
+                onClick={playClick}
+                onMouseEnter={playHover}
+              >
+                <span>LinkedIn</span>
+                <strong>linkedin.com/in/aubinbiga</strong>
+              </a>
+              <a
+                href="https://github.com/Biga14-samuel"
+                target="_blank"
+                rel="noreferrer"
+                onClick={playClick}
+                onMouseEnter={playHover}
+              >
+                <span>GitHub</span>
+                <strong>github.com/Biga14-samuel</strong>
+              </a>
+              <div>
+                <span>{t('contact.location')}</span>
+                <strong>Yaoundé, Cameroun</strong>
+              </div>
+            </div>
+
+            <div className="contact-suggestions" aria-label="Questions rapides">
+              <span className="contact-suggestions__title">{t('contact.quick_q')}</span>
+              <div className="suggestions-chips">
+                {quickQuestions.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    className="chip-button"
+                    onClick={() => {
+                      setContactSubject(q);
+                      setContactMessage(q);
+                      playClick();
+                    }}
+                    onMouseEnter={playHover}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
             </div>
           </aside>
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#070a0f] py-8 text-center text-sm text-slate-400">
-        © 2026 Samnick Biga Raoul Aubin — Next.js · Vercel · Neon PostgreSQL
+      {caseStudyItem && (
+        <ProjectCaseModal
+          item={caseStudyItem}
+          locale={locale}
+          onClose={() => setCaseStudyItem(null)}
+        />
+      )}
+
+      {showTestimonialModal && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowTestimonialModal(false)}
+        >
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h3>{t('testimonials.leave')}</h3>
+            <form onSubmit={handleTestimonialSubmit} className="item-form">
+              <label>
+                {locale === 'en' ? 'Your name *' : 'Votre nom *'}
+                <input
+                  value={testName}
+                  onChange={(e) => setTestName(e.target.value)}
+                  required
+                  type="text"
+                />
+              </label>
+              <label>
+                {locale === 'en' ? 'Role / Company' : 'Poste / Entreprise'}
+                <input
+                  value={testCompany}
+                  onChange={(e) => setTestCompany(e.target.value)}
+                  type="text"
+                />
+              </label>
+              <label>
+                LinkedIn (optionnel)
+                <input
+                  value={testLinkedin}
+                  onChange={(e) => setTestLinkedin(e.target.value)}
+                  type="url"
+                />
+              </label>
+              <label>
+                {locale === 'en' ? 'Testimonial *' : 'Témoignage *'}
+                <textarea
+                  value={testContent}
+                  onChange={(e) => setTestContent(e.target.value)}
+                  required
+                  rows={4}
+                />
+              </label>
+              {testStatus === 'success' && (
+                <p className="row-feedback">
+                  {locale === 'en' ? 'Thank you! Pending review.' : 'Merci ! En attente de validation.'}
+                </p>
+              )}
+              {testStatus === 'error' && (
+                <p className="form-error">
+                  {locale === 'en' ? 'Submission failed.' : 'Erreur lors de l’envoi.'}
+                </p>
+              )}
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => setShowTestimonialModal(false)}
+                >
+                  {locale === 'en' ? 'Cancel' : 'Annuler'}
+                </button>
+                <button
+                  type="submit"
+                  className="button primary"
+                  disabled={testStatus === 'sending'}
+                >
+                  {locale === 'en' ? 'Submit' : 'Envoyer'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <footer className="footer-compact">
+        <div className="footer-brand">
+          <strong>{t('nav.brand')}</strong>
+          <p>{t('footer.role')}</p>
+        </div>
+        <div className="footer-right">
+          {clockLabel && <span className="footer-clock">{clockLabel}</span>}
+          <div className="footer-socials">
+            <a
+              href="https://github.com/Biga14-samuel"
+              target="_blank"
+              rel="noreferrer"
+              className="footer-social-btn"
+              aria-label="GitHub"
+            >
+              <Github size={18} />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/aubinbiga"
+              target="_blank"
+              rel="noreferrer"
+              className="footer-social-btn"
+              aria-label="LinkedIn"
+            >
+              <Linkedin size={18} />
+            </a>
+            <a href="mailto:samuelbiga10@gmail.com" className="footer-social-btn" aria-label="Email">
+              <Mail size={18} />
+            </a>
+            <a href="#accueil" className="footer-social-btn" aria-label={t('footer.scroll_top')}>
+              <ArrowUp size={18} />
+            </a>
+          </div>
+        </div>
       </footer>
+      <p className="footer-copy">© 2026 Samnick Biga Raoul Aubin — Next.js · Vercel · Neon</p>
     </div>
   );
 }

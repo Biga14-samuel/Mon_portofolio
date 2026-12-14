@@ -1,0 +1,296 @@
+/* =========================================
+   STYLES SPÉCIFIQUES SECTION RÉALISATIONS
+   Lisibilité des cartes sans impact sur les fiches de détail.
+   ========================================= */
+#realisations .item-card__meta {
+  gap: 14px;
+  line-height: 1.35;
+}
+
+#realisations .item-card__meta .pill-badge {
+  letter-spacing: 1.4px;
+  line-height: 1.35;
+}
+
+#realisations .item-card__meta > span {
+  line-height: 1.5;
+}
+
+#realisations .item-card h3 {
+  letter-spacing: 0;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+#realisations .item-card p {
+  line-height: 1.72;
+}
+
+/* ========================================================
+   VUE PLEINE PAGE — DÉTAIL D'UNE RÉALISATION (100% ÉCRAN)
+   Plein écran sans encadrement de fenêtre modale.
+   ======================================================== */
+
+body.project-fullpage-open {
+  overflow: hidden !important;
+}
+
+.project-fullscreen-page {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2000;
+  background: #0a0e17;
+  color: #f8fafc;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  animation: fullpageFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes fullpageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Barre de progression supérieure */
+.project-fullpage__progress {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  height: 4px;
+  background: rgba(233, 84, 32, 0.15);
+}
+
+.project-fullpage__progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #e95420;
+  box-shadow: 0 0 10px rgba(233, 84, 32, 0.6);
+  transition: width 120ms linear;
+}
+
+/* Header sticky de la page complète */
+.project-fullpage__header {
+  position: sticky;
+  top: 4px;
+  z-index: 60;
+  background: rgba(10, 14, 23, 0.94);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.project-fullpage__header-inner {
+  max-width: 1540px;
+  margin: 0 auto;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+/* Bouton Retour élégant */
+.project-fullpage__back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.project-fullpage__back-btn:hover {
+  background: #e95420;
+  border-color: #e95420;
+  color: #ffffff;
+  transform: translateX(-4px);
+  box-shadow: 0 4px 16px rgba(233, 84, 32, 0.35);
+}
+
+/* Commutateur de mode Vue (Détails vs Arborescence) */
+.project-fullpage__mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.mode-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-switch-btn:hover {
+  color: #ffffff;
+}
+
+.mode-switch-btn.active {
+  background: #e95420;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(233, 84, 32, 0.45);
+}
+
+.project-fullpage__tree-wrapper {
+  width: 100%;
+  animation: fullpageFadeIn 250ms ease forwards;
+}
+
+html:not([data-theme="dark"]) .project-fullpage__mode-switch {
+  background: rgba(43, 18, 48, 0.06);
+  border-color: rgba(43, 18, 48, 0.12);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+html:not([data-theme="dark"]) .mode-switch-btn {
+  color: #5d4860;
+}
+
+html:not([data-theme="dark"]) .mode-switch-btn.active {
+  background: #e95420;
+  color: #ffffff;
+}
+
+/* Titre au centre du header */
+.project-fullpage__header-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.project-fullpage__header-pill {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(233, 84, 32, 0.16);
+  color: #e95420;
+  border: 1px solid rgba(233, 84, 32, 0.28);
+  flex-shrink: 0;
+}
+
+.project-fullpage__header-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 520px;
+}
+
+/* Actions à droite du header */
+.project-fullpage__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.fullpage-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: all 0.2s ease;
+}
+
+.fullpage-action-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.fullpage-action-btn--primary {
+  background: #c44111;
+  border-color: #c44111;
+  color: #ffffff;
+}
+
+.fullpage-action-btn--primary:hover {
+  background: #b83200;
+  border-color: #b83200;
+  box-shadow: 0 4px 16px rgba(233, 84, 32, 0.4);
+}
+
+.project-fullpage__close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-fullpage__close-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #ef4444;
+  transform: rotate(90deg);
+}
+
+/* Corps de la page complète */
+.project-fullpage__body {
+  flex: 1;
+  max-width: 1540px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 36px 32px 100px;
+}
+
+.project-fullpage__soc-wrapper {
+  width: 100%;
+}
+
