@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Lenis from '@studio-freight/lenis';
 import {
   AlertCircle,
   ArrowDownRight,
@@ -72,6 +73,7 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
   const [caseStudyItem, setCaseStudyItem] = useState<PortfolioItem | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [toasts, setToasts] = useState<Array<{ id: number; message: string; tone: 'success' | 'error' }>>([]);
+  const lenisRef = useRef<Lenis | null>(null);
 
   const notify = (message: string, tone: 'success' | 'error' = 'success') => {
     const id = Date.now() + Math.random();
@@ -82,11 +84,46 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
   };
 
   useEffect(() => {
-    const onScroll = () => setShowScrollTop(window.scrollY > 600);
+    const isTouch =
+      window.matchMedia('(pointer: coarse)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.innerWidth < 768;
+
+    let rafId = 0;
+    if (!isTouch) {
+      const lenis = new Lenis({
+        duration: 1.1,
+        easing: (x: number) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
+      });
+      lenisRef.current = lenis;
+      const raf = (time: number) => {
+        lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    }
+
+    const onScroll = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setShowScrollTop(maxScroll > 0 && window.scrollY >= maxScroll * 0.5);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+      lenisRef.current?.destroy();
+      lenisRef.current = null;
+    };
   }, []);
+
+  useEffect(() => {
+    if (caseStudyItem) {
+      lenisRef.current?.stop();
+    } else {
+      lenisRef.current?.start();
+    }
+  }, [caseStudyItem]);
 
   // Typewriter roles
   const roles = useMemo(
@@ -251,18 +288,20 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
           website: '',
         }),
       });
-      if (!res.ok) throw new Error('Erreur lors de l’envoi.');
+      const data = (await res.json().catch(() => ({}))) as { detail?: string };
+      if (!res.ok) throw new Error(data.detail || 'Erreur lors de l’envoi.');
       setContactStatus('success');
       setContactEmail('');
       setContactSubject('');
       setContactMessage('');
       notify(t('contact.received'), 'success');
-    } catch {
+    } catch (err) {
       setContactStatus('error');
-      const errMsg =
+      const fallback =
         locale === 'en'
           ? 'Sending failed. Try again or write directly.'
           : 'L’envoi a échoué. Réessayez ou écrivez-moi directement.';
+      const errMsg = err instanceof Error && err.message ? err.message : fallback;
       setContactError(errMsg);
       notify(errMsg, 'error');
     }
@@ -832,7 +871,6 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
                     type="button"
                     className="chip-button"
                     onClick={() => {
-                      setContactSubject(q);
                       setContactMessage(q);
                       playClick();
                       notify(
