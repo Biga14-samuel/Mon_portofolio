@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowUp,
+  ArrowUpRight,
   FileDown,
   Github,
   Linkedin,
@@ -66,6 +67,14 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [caseStudyItem, setCaseStudyItem] = useState<PortfolioItem | null>(null);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 600);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Typewriter roles
   const roles = useMemo(
@@ -806,7 +815,8 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
                     }}
                     onMouseEnter={playHover}
                   >
-                    {q}
+                    <span>{q}</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
                   </button>
                 ))}
               </div>
@@ -934,6 +944,19 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
         </div>
       </footer>
       <p className="footer-copy">© 2026 Samnick Biga Raoul Aubin — Next.js · Vercel · Neon</p>
+
+      <button
+        className={`scroll-to-top ${showScrollTop ? 'visible' : ''}`}
+        type="button"
+        onClick={() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          playClick();
+        }}
+        onMouseEnter={playHover}
+        aria-label={t('footer.scroll_top')}
+      >
+        <ArrowUp size={22} aria-hidden="true" />
+      </button>
     </div>
   );
 }

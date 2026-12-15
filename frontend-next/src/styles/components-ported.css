@@ -1240,3 +1240,70 @@
 html:not([data-theme="dark"]) .footer-copy {
   color: var(--muted);
 }
+
+/* === Floating Scroll-to-Top & Polished Quick Questions === */
+.scroll-to-top {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 60;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--outline);
+  background: var(--surface-card);
+  color: var(--aubergine-dark);
+  box-shadow: var(--shadow-lift);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.scroll-to-top.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.scroll-to-top:hover {
+  border-color: var(--ubuntu-orange);
+  transform: translateY(-2px);
+}
+
+.contact-section--artistic .suggestions-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.contact-section--artistic .chip-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.contact-section--artistic .chip-button svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.contact-section--artistic .chip-button:hover svg {
+  transform: translate(2px, -2px);
+  opacity: 1;
+}
