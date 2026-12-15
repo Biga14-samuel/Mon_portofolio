@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const SHAPE_TYPES = ['circle', 'square', 'diamond', 'dot'] as const;
 const COLOR_TYPES = ['orange', 'orange-light', 'aubergine', 'snow'] as const;
@@ -30,9 +30,27 @@ export function DynamicLogo() {
     setColors([pick(COLOR_TYPES), pick(COLOR_TYPES), pick(COLOR_TYPES)]);
   };
 
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => {
+      if (!document.hidden) scramble();
+    }, 2000);
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <div
-      className="flex h-10 w-[76px] cursor-pointer items-center justify-center gap-1.5"
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+        height: 40,
+        width: 76,
+        cursor: 'pointer',
+        flexShrink: 0,
+      }}
       onMouseEnter={scramble}
       onClick={scramble}
       aria-hidden="true"
