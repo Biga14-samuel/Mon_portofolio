@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   ArrowDownRight,
   ArrowUp,
   ArrowUpRight,
+  CheckCircle,
   FileDown,
   Github,
   Linkedin,
@@ -14,6 +16,7 @@ import {
   Share2,
   Sun,
   Terminal,
+  X,
 } from 'lucide-react';
 import { AntigravityBackground } from './AntigravityBackground';
 import { DynamicLogo } from './DynamicLogo';
@@ -68,6 +71,15 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
   const [selectedCategory, setSelectedCategory] = useState('');
   const [caseStudyItem, setCaseStudyItem] = useState<PortfolioItem | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [toasts, setToasts] = useState<Array<{ id: number; message: string; tone: 'success' | 'error' }>>([]);
+
+  const notify = (message: string, tone: 'success' | 'error' = 'success') => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev, { id, message, tone }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 3600);
+  };
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 600);
@@ -244,13 +256,15 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
       setContactEmail('');
       setContactSubject('');
       setContactMessage('');
+      notify(t('contact.received'), 'success');
     } catch {
       setContactStatus('error');
-      setContactError(
+      const errMsg =
         locale === 'en'
           ? 'Sending failed. Try again or write directly.'
-          : 'L’envoi a échoué. Réessayez ou écrivez-moi directement.'
-      );
+          : 'L’envoi a échoué. Réessayez ou écrivez-moi directement.';
+      setContactError(errMsg);
+      notify(errMsg, 'error');
     }
   }
 
@@ -274,12 +288,17 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
       setTestCompany('');
       setTestLinkedin('');
       setTestContent('');
+      notify(
+        locale === 'en' ? 'Thank you! Pending review.' : 'Merci ! Témoignage envoyé pour validation.',
+        'success'
+      );
       setTimeout(() => {
         setShowTestimonialModal(false);
         setTestStatus('idle');
       }, 1400);
     } catch {
       setTestStatus('error');
+      notify(locale === 'en' ? 'Submission failed.' : 'Erreur lors de l’envoi.', 'error');
     }
   }
 
@@ -291,6 +310,10 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
         await navigator.share({ title: 'Samnick Biga Raoul Aubin', url });
       } else if (navigator.clipboard) {
         await navigator.clipboard.writeText(url);
+        notify(
+          locale === 'en' ? 'Portfolio link copied!' : 'Lien du portfolio copié dans le presse-papier !',
+          'success'
+        );
       }
     } catch {
       // Cancelled
@@ -812,6 +835,10 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
                       setContactSubject(q);
                       setContactMessage(q);
                       playClick();
+                      notify(
+                        locale === 'en' ? 'Question added to the form.' : 'Question ajoutée au formulaire.',
+                        'success'
+                      );
                     }}
                     onMouseEnter={playHover}
                   >
@@ -957,6 +984,34 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
       >
         <ArrowUp size={22} aria-hidden="true" />
       </button>
+
+      {toasts.length > 0 && (
+        <div className="toast-stack" role="status" aria-live="polite">
+          {toasts.map((toast) => (
+            <div
+              key={toast.id}
+              className={`toast-item ${
+                toast.tone === 'error' ? 'toast-pastel-error' : 'toast-pastel-success'
+              }`}
+            >
+              {toast.tone === 'error' ? (
+                <AlertCircle size={18} aria-hidden="true" />
+              ) : (
+                <CheckCircle size={18} aria-hidden="true" />
+              )}
+              <span>{toast.message}</span>
+              <button
+                type="button"
+                className="toast-item__close"
+                onClick={() => setToasts((prev) => prev.filter((item) => item.id !== toast.id))}
+                aria-label="Fermer la notification"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
