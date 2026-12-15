@@ -125,21 +125,20 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
     }
   }, [caseStudyItem]);
 
-  // Typewriter roles
+  // Typewriter roles (stable dependency on locale only)
   const roles = useMemo(
-    () => [
-      t('hero.roles.0') !== 'hero.roles.0' ? t('hero.roles.0') : 'Administrateur réseau & sécurité',
-      'SOC Analyst Junior',
-      'IT Consultant',
-    ],
-    [t]
+    () =>
+      locale === 'en'
+        ? ['Network & Security Administrator', 'SOC Analyst Junior', 'IT Consultant']
+        : ['Administrateur réseau & sécurité', 'SOC Analyst Junior', 'IT Consultant'],
+    [locale]
   );
   const [typedText, setTypedText] = useState('Administrateur réseau & sécurité');
 
   useEffect(() => {
     let roleIdx = 0;
-    let charIdx = 0;
-    let deleting = false;
+    let charIdx = roles[0].length;
+    let deleting = true;
     let timer: ReturnType<typeof setTimeout>;
 
     const tick = () => {
@@ -149,7 +148,7 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
         setTypedText(current.slice(0, charIdx));
         if (charIdx >= current.length) {
           deleting = true;
-          timer = setTimeout(tick, 1800);
+          timer = setTimeout(tick, 2000);
           return;
         }
         timer = setTimeout(tick, 55);
@@ -165,7 +164,7 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
         timer = setTimeout(tick, 30);
       }
     };
-    timer = setTimeout(tick, 500);
+    timer = setTimeout(tick, 2200);
     return () => clearTimeout(timer);
   }, [roles]);
 

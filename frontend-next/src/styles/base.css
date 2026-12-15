@@ -270,8 +270,8 @@ main {
   min-height: calc(100vh - 72px);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
-  gap: clamp(32px, 6vw, 80px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+  gap: clamp(32px, 5vw, 68px);
   align-items: center;
   padding: clamp(32px, 6vh, 72px) 0;
 }

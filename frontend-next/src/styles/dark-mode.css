@@ -320,6 +320,13 @@
   box-shadow: 0 0 0 3px rgba(255, 120, 68, 0.2);
   outline: none;
 }
+[data-theme="dark"] .contact-section--artistic .styled-contact-form input:-webkit-autofill,
+[data-theme="dark"] .contact-section--artistic .styled-contact-form input:-webkit-autofill:hover,
+[data-theme="dark"] .contact-section--artistic .styled-contact-form input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #0b1120 inset;
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+}
 [data-theme="dark"] .contact-section--artistic .row-label {
   color: #94a3b8;
   font-weight: 600;
