@@ -40,7 +40,7 @@ export default function RootLayout({
       data-theme="dark"
       className={`${ubuntuSans.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
-      <body className="min-h-screen bg-[#0a0e17] text-[#f8fafc] font-sans antialiased">
+      <body className="min-h-screen antialiased">
         {children}
       </body>
     </html>

@@ -290,6 +290,9 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
 
   return (
     <div className="app-shell">
+      <a href="#accueil" className="skip-link">
+        {locale === 'en' ? 'Skip to content' : 'Aller au contenu'}
+      </a>
       <AntigravityBackground isDark={isDark} />
 
       <div className="topbar-wrapper">
@@ -302,6 +305,7 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
           <button
             className="hamburger"
             type="button"
+            aria-expanded={menuOpen}
             onClick={() => {
               setMenuOpen((o) => !o);
               playClick();
@@ -676,7 +680,9 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
                 <span className="row-label">{t('contact.to')}</span>
                 <span className="row-static-text">Samnick Biga Raoul Aubin</span>
                 {contactStatus === 'success' && (
-                  <span className="row-feedback">{t('contact.received')}</span>
+                  <span className="row-feedback" role="status" aria-live="polite">
+                    {t('contact.received')}
+                  </span>
                 )}
               </div>
 
@@ -895,7 +901,7 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
       <footer className="footer-compact">
         <div className="footer-brand">
           <strong>{t('nav.brand')}</strong>
-          <p>{t('footer.role')}</p>
+          <p>{t('footer.tagline')}</p>
         </div>
         <div className="footer-right">
           {clockLabel && <span className="footer-clock">{clockLabel}</span>}
