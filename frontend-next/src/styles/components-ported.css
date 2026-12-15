@@ -1360,3 +1360,110 @@ html:not([data-theme="dark"]) .footer-copy {
     transform: translateY(0) scale(1);
   }
 }
+
+/* === Modern 2026 Layout Upgrades (Google / Apple / Linear grade) === */
+.watch-section .veille-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 820px) {
+  .watch-section .veille-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.watch-section .veille-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--outline);
+  background: var(--surface-card);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.watch-section .veille-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 120, 68, 0.45);
+}
+
+.watch-section .veille-card h3 {
+  font-size: 17px;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+
+.watch-section .veille-card p {
+  font-size: 14px;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.watch-section .veille-actions {
+  margin-top: auto;
+}
+
+.watch-section .veille-actions .button.secondary {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.logo-wall-item {
+  padding: 14px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--outline);
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.logo-wall-item:hover {
+  border-color: rgba(255, 120, 68, 0.4);
+  transform: translateY(-2px);
+}
+
+.styled-contact-form.modern-form {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 20px;
+}
+
+.modern-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.modern-form .form-field label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.modern-form .form-field input,
+.modern-form .form-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14.5px;
+}
+
+.modern-form .form-recipient-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--outline);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 13.5px;
+}

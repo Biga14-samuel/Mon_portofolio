@@ -700,24 +700,19 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
           onViewCase={setCaseStudyItem}
         />
 
-        {/* Blog */}
-        <section className="content-section blog-section" id="blog" aria-labelledby="blog-title">
-          <div className="section-heading">
-            <h2 id="blog-title">{t('sections.blog')}</h2>
-          </div>
-          {grouped.blog.length > 0 ? (
+        {/* Blog — affiché uniquement si des articles existent */}
+        {grouped.blog.length > 0 && (
+          <section className="content-section blog-section" id="blog" aria-labelledby="blog-title">
+            <div className="section-heading">
+              <h2 id="blog-title">{t('sections.blog')}</h2>
+            </div>
             <div className="blog-grid blog-grid--managed">
               {grouped.blog.map((item) => (
                 <ItemCard key={item.id} item={item} onViewCase={setCaseStudyItem} />
               ))}
             </div>
-          ) : (
-            <div className="empty-state-card blog-empty-state">
-              <SearchX className="empty-icon" size={48} />
-              <p>{t('empty.blog')}</p>
-            </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {/* Témoignages */}
         <TestimonialSection
@@ -745,10 +740,12 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
             <h2 id="contact-title">{t('contact.title')}</h2>
             <p>{t('contact.intro')}</p>
 
-            <form onSubmit={handleContactSubmit} className="styled-contact-form" id="contact-form">
-              <div className="form-row">
-                <span className="row-label">{t('contact.to')}</span>
-                <span className="row-static-text">Samnick Biga Raoul Aubin</span>
+            <form onSubmit={handleContactSubmit} className="styled-contact-form modern-form" id="contact-form">
+              <div className="form-recipient-bar">
+                <span>
+                  <strong style={{ color: 'var(--muted)', marginRight: 6 }}>{t('contact.to')} :</strong>
+                  <span>Samnick Biga Raoul Aubin</span>
+                </span>
                 {contactStatus === 'success' && (
                   <span className="row-feedback" role="status" aria-live="polite">
                     {t('contact.received')}
@@ -756,10 +753,8 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
                 )}
               </div>
 
-              <div className="form-row">
-                <label htmlFor="contact-email" className="row-label">
-                  {t('contact.from')}
-                </label>
+              <div className="form-field">
+                <label htmlFor="contact-email">{t('contact.from')}</label>
                 <input
                   id="contact-email"
                   value={contactEmail}
@@ -767,28 +762,22 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
                   type="email"
                   required
                   placeholder={locale === 'en' ? 'you@example.com' : 'vous@exemple.com'}
-                  className="row-input"
                 />
               </div>
 
-              <div className="form-row">
-                <label htmlFor="contact-subject" className="row-label">
-                  {t('contact.subject')}
-                </label>
+              <div className="form-field">
+                <label htmlFor="contact-subject">{t('contact.subject')}</label>
                 <input
                   id="contact-subject"
                   value={contactSubject}
                   onChange={(e) => setContactSubject(e.target.value)}
                   type="text"
                   placeholder={t('contact.subject_placeholder')}
-                  className="row-input"
                 />
               </div>
 
-              <div className="form-row textarea-row">
-                <label htmlFor="contact-msg" className="row-label">
-                  {t('contact.message')}
-                </label>
+              <div className="form-field">
+                <label htmlFor="contact-msg">{t('contact.message')}</label>
                 <textarea
                   id="contact-msg"
                   value={contactMessage}
@@ -796,7 +785,6 @@ export function PortfolioHome({ initialLocale = 'fr' }: { initialLocale?: 'fr' |
                   required
                   rows={5}
                   placeholder={t('contact.message_placeholder')}
-                  className="row-input"
                 />
               </div>
 
